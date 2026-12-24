@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Progress, Medal Map &amp; Achievement Certificate | DJM50272 - Control Systems ILC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+    .ach-wrap { max-width: 1180px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+    .ach-hero {
+      background: linear-gradient(135deg, #14304E 0%, #1E69AA 100%);
+      color: #FFFFFF; border-radius: 14px; padding: 1.6rem 1.8rem;
+      margin-bottom: 1.4rem; border-bottom: 4px solid #E1AB37; box-shadow: var(--shadow-md);
+    }
+    .ach-hero-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .ach-kpi-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    .ach-kpi { background: rgba(255,255,255,0.1); padding: 0.75rem 0.95rem; border-radius: 10px; }
+    .ach-kpi-val { font-size: 1.45rem; font-weight: 800; color: #FFE6A8; }
+    .ach-kpi-lbl { font-size: 0.78rem; color: #DCE9F7; font-weight: 600; }
+
+    .ach-card {
+      background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
+      padding: 1.3rem 1.45rem; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);
+    }
+    .ach-card h2 {
+      color: #14304E; font-size: 1.14rem; margin: 0 0 0.85rem;
+      border-bottom: 2px solid #E1AB37; padding-bottom: 0.35rem;
+    }
+
+    .journey-map {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.9rem; position: relative;
+    }
+    .j-node {
+      border: 2px solid #CBD5E1; border-radius: 12px; padding: 1rem 0.85rem;
+      text-align: center; background: #F8FAFC; transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative; display: flex; flex-direction: column; align-items: center;
+    }
+    .j-node.earned {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      border-color: #E1AB37; box-shadow: 0 6px 16px rgba(225,171,55,0.2);
+    }
+    .j-node.current {
+      background: linear-gradient(180deg, #EFF6FB 0%, #FFFFFF 100%);
+      border-color: #1E69AA; box-shadow: 0 4px 12px rgba(30,105,170,0.15);
+    }
+    .j-node.locked { opacity: 0.58; filter: grayscale(0.75); }
+    .j-medal {
+      width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 0.55rem; border: 3px solid #CBD5E1; background: #E2E8F0;
+    }
+    .j-node.earned .j-medal { background: linear-gradient(135deg, #FEF3C7, #F59E0B); border-color: #B45309; box-shadow: 0 4px 12px rgba(217,119,6,0.3); }
+    .j-node.current .j-medal { background: linear-gradient(135deg, #DBEAFE, #1E69AA); border-color: #14304E; }
+    .j-stage { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #1E69AA; }
+    .j-title { font-size: 0.9rem; font-weight: 800; color: #14304E; margin: 0.2rem 0; line-height: 1.25; }
+    .j-sub { font-size: 0.76rem; color: #475569; margin-bottom: 0.5rem; flex: 1; }
+    .j-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .j-pill-earned { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .j-pill-curr { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; text-decoration: none; }
+    .j-pill-lock { background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; }
+
+    .bonus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
+    .bonus-card {
+      display: flex; align-items: center; gap: 0.8rem; padding: 0.85rem 1rem;
+      border-radius: 10px; border: 1.5px solid #CBD5E1; background: #F8FAFC;
+    }
+    .bonus-card.earned { border-color: #16A34A; background: #F0FDF4; }
+    .bonus-card.locked { opacity: 0.62; filter: grayscale(0.7); }
+    .bonus-ico { font-size: 1.7rem; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FFF; border: 1.5px solid #CBD5E1; flex-shrink: 0; }
+    .bonus-card.earned .bonus-ico { border-color: #16A34A; background: #DCFCE7; }
+
+    .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .comp-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #1E69AA; border-radius: 10px; padding: 0.9rem 1rem; }
+    .comp-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 800; color: #14304E; margin-bottom: 0.35rem; }
+    .comp-track { height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 0.45rem; }
+    .comp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #14304E, #1E69AA); transition: width 0.35s ease; }
+    .comp-desc { font-size: 0.81rem; color: #334155; line-height: 1.5; }
+
+    .cert-frame {
+      background: #FFFFFF; border: 6px double #14304E; border-radius: 12px;
+      padding: 1.8rem 2rem; position: relative; box-shadow: var(--shadow-md);
+    }
+    .cert-inner-border { border: 2px solid #E1AB37; border-radius: 8px; padding: 1.5rem 1.75rem; }
+    .cert-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 2px solid #14304E; padding-bottom: 0.9rem; margin-bottom: 1.1rem; }
+    .cert-logo { height: 58px; width: auto; object-fit: contain; }
+    .cert-title-main { text-align: center; margin: 0.8rem 0 1rem; }
+    .cert-title-main h3 { font-size: 1.45rem; color: #14304E; margin: 0 0 0.25rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .cert-student-name {
+      text-align: center; font-size: 1.55rem; font-weight: 800; color: #1E69AA;
+      border-bottom: 2px solid #E1AB37; display: inline-block; padding: 0.15rem 1.5rem; margin: 0.3rem 0 0.4rem;
+    }
+    .cert-commentary {
+      background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px;
+      padding: 1rem 1.15rem; margin: 1rem 0; font-size: 0.86rem; line-height: 1.6; color: #1E293B;
+    }
+    .cert-sign-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;
+      margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid #CBD5E1; font-size: 0.8rem; text-align: center;
+    }
+    .print-btn {
+      background: #E1AB37; color: #14304E; border: none; border-radius: 8px;
+      font-weight: 800; font-size: 0.92rem; padding: 0.72rem 1.25rem; cursor: pointer;
+    }
+    .print-btn:hover { background: #F0BC4D; }
+
+    @page { size: A4 portrait; margin: 12mm 13mm; }
+    @media print {
+      .site-header, .nav-bar, .djj-user-bar, .site-footer, #search-modal,
+      .no-print, .ach-hero, #ach-map-card, #ach-bonus-card, #ach-profile-card,
+      #djj-ann-fab, #djj-ann-dock, #djj-chat-fab, #djj-chat-panel { display: none !important; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .ach-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .cert-frame { box-shadow: none !important; padding: 14px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cert-inner-border { padding: 14px !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand">
+        <span class="header-title">DJM50272 - Control Systems</span>
+        <span class="header-subtitle">Politeknik Merlimau Melaka • Interactive Learning Course</span>
+      </a>
+      <div class="header-right">
+        <div class="header-search">
+          <input type="search" id="global-search-input" class="search-input" placeholder="Search topics... (/)" aria-label="Search course notes">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+        </div>
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="Course navigation">
+      <div class="nav-container">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="topic1.html">Topic 1</a></li>
+          <li><a href="topic2.html">Topic 2</a></li>
+          <li><a href="topic3.html">Topic 3</a></li>
+          <li><a href="topic4.html">Topic 4</a></li>
+          <li></li>
+          <li></li>
+          <li><a href="my_achievements.html" class="active" aria-current="page">🏅 My Progress</a></li>
+          <li><a href="glossary.html">Glossary</a></li>
+          <li><a href="interactive_slides.html">📡 Live Slides</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="ach-wrap">
+    <!-- Hero Summary -->
+    <section class="ach-hero no-print">
+      <div class="ach-hero-row">
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; color:#FFE6A8; letter-spacing:0.05em;">🏅 STUDENT LEARNING JOURNEY &amp; ACHIEVEMENT PORTFOLIO</div>
+          <h1 style="margin:0.25rem 0 0.3rem; font-size:1.72rem; font-weight:800; color:#FFFFFF;">My Progress Map, Medals &amp; Achievement Certificate</h1>
+          <div id="ach-student-sub" style="font-size:0.92rem; color:#DCE9F7;">Loading your personal learning record...</div>
+        </div>
+        <button type="button" id="btn-print-cert" class="print-btn">🖨️ Print / Save Achievement Certificate (PDF)</button>
+      </div>
+      <div class="ach-kpi-strip">
+        <div class="ach-kpi"><div class="ach-kpi-val" id="kpi-overall">0%</div><div class="ach-kpi-lbl">Overall Course Completion</div></div>
+        <div class="ach-kpi"><div class="ach-kpi-val" id="kpi-medals">0 / 7</div><div class="ach-kpi-lbl">Journey Medals Unlocked</div></div>
+        <div class="ach-kpi"><div class="ach-kpi-val" id="kpi-quizzes">0 / 6</div><div class="ach-kpi-lbl">Topic Quizzes Completed</div></div>
+        <div class="ach-kpi"><div class="ach-kpi-val" id="kpi-tier">Emerging</div><div class="ach-kpi-lbl">Current Readiness Tier</div></div>
+      </div>
+    </section>
+
+    <!-- 1. Visual Unlock Journey Map -->
+    <section id="ach-map-card" class="ach-card no-print">
+      <h2>🗺️ DJM50272 Control Systems Journey Map &amp; Topic Medals</h2>
+      <p style="font-size:0.86rem; color:#475569; margin:0 0 1rem;">
+        Complete all sequential learning sections in each topic (Topics 1.0-5.0 + Bonus Functions) to earn its medal and unlock the Course Master Trophy.
+      </p>
+      <div id="journey-map" class="journey-map"></div>
+    </section>
+
+    <!-- 2. Special Competency Badges -->
+    <section id="ach-bonus-card" class="ach-card no-print">
+      <h2>🎖️ Special Control Systems &amp; Engineering Badges</h2>
+      <div id="bonus-grid" class="bonus-grid"></div>
+    </section>
+
+    <!-- 3. Individual Competency & Potential Analysis -->
+    <section id="ach-profile-card" class="ach-card no-print">
+      <h2>📊 Individual Programming Competency &amp; Self-Study Evaluation</h2>
+      <div id="comp-grid" class="comp-grid"></div>
+      <div id="potential-box" style="background:#EFF6FB; border-left:5px solid #1E69AA; border-radius:8px; padding:0.95rem 1.15rem; font-size:0.89rem; color:#14304E; line-height:1.6;"></div>
+    </section>
+
+    <!-- 4. Printable Individual Achievement Result & Certificate -->
+    <section class="cert-frame" id="cert-section" aria-label="Printable Achievement Certificate and Competency Report">
+      <div class="cert-inner-border">
+        <div class="cert-top">
+          <div style="display:flex; align-items:center; gap:0.85rem;">
+            <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="cert-logo">
+            <div>
+              <div style="font-size:0.95rem; font-weight:800; color:#14304E;">POLITEKNIK MERLIMAU MELAKA</div>
+              <div style="font-size:0.8rem; font-weight:700; color:#1E69AA;">Department of Mechanical Engineering (JKM)</div>
+              <div style="font-size:0.76rem; color:#475569;">DJM50272 - Control Systems (Interactive Learning Course • ETAC 100% CA)</div>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:0.78rem; color:#475569;">
+            <div id="cert-type-badge" style="display:inline-block; background:#14304E; color:#FFE6A8; font-weight:800; padding:3px 10px; border-radius:999px; margin-bottom:4px;">ACHIEVEMENT STATEMENT</div>
+            <div id="cert-date-line">Issued: -</div>
+          </div>
+        </div>
+
+        <div class="cert-title-main">
+          <h3 id="cert-heading">Individual Achievement &amp; Programming Readiness Statement</h3>
+          <div style="font-size:0.85rem; color:#475569;">This record certifies the interactive self-directed learning progress and C programming competency profile of</div>
+          <div id="cert-name" class="cert-student-name">STUDENT NAME</div>
+          <div id="cert-id-line" style="font-size:0.86rem; font-weight:700; color:#334155;">Matric No.: - &bull; Class: -</div>
+        </div>
+
+        <!-- Earned Medals Row on Certificate -->
+        <div id="cert-medals-strip" style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.6rem; margin:0.9rem 0;"></div>
+
+        <!-- Numeric Summary Table -->
+        <div class="table-wrap" style="margin:0.85rem 0;">
+          <table class="notes-table" style="font-size:0.84rem; margin:0;">
+            <thead>
+              <tr>
+                <th>Module / Topic</th>
+                <th>Sections Completed</th>
+                <th>Topic Quiz</th>
+                <th>Medal Status</th>
+              </tr>
+            </thead>
+            <tbody id="cert-topic-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Individual Commentary -->
+        <div id="cert-commentary" class="cert-commentary"></div>
+
+        <div class="cert-sign-row">
+          <div>
+            <div style="font-weight:800; color:#14304E;">Course Platform</div>
+            <div style="color:#475569;">ILC-DJM50272-Computer-Programming (PMM JKM)</div>
+          </div>
+          <div>
+            <div style="font-weight:800; color:#14304E;">Readiness Classification</div>
+            <div id="cert-tier-foot" style="color:#1E69AA; font-weight:700;">-</div>
+          </div>
+          <div>
+            <div style="font-weight:800; color:#14304E;">Verification Note</div>
+            <div style="color:#475569;">Self-Study &amp; Continuous Assessment Portfolio</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>Politeknik Merlimau Melaka • Mechanical Engineering Department (JKM)</div>
+      <div class="footer-code">PMM/DJM50272/JMHZ/V2027-E1</div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="search-modal" aria-hidden="true">
+    <div class="search-modal-box" role="dialog" aria-modal="true" aria-label="Search course">
+      <div class="search-modal-header">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" id="modal-search-input" class="search-modal-input" placeholder="Search C topics, syntax, flowcharts, IoT...">
+        <button type="button" id="modal-search-close" class="search-modal-close" aria-label="Close search">&times;</button>
+      </div>
+      <ul id="modal-search-results" class="search-results-list"></ul>
+    </div>
+  </div>
+
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    (function () {
+      var TOPIC_META = [
+        { id: 1, href: 'topic1.html', pageSlug: 'topic1', medal: '🧭', name: 'Feedback Foundations', topicTitle: 'Topic 1.0: Introduction to Control System', reqSec: 3 },
+        { id: 2, href: 'topic2.html', pageSlug: 'topic2', medal: '🎛️', name: 'PID Controller Specialist', topicTitle: 'Topic 2.0: Controller Principle', reqSec: 6 },
+        { id: 3, href: 'topic3.html', pageSlug: 'topic3', medal: '📐', name: 'Transfer Function Analyst', topicTitle: 'Topic 3.0: Transfer Function', reqSec: 3 },
+        { id: 4, href: 'topic4.html', pageSlug: 'topic4', medal: '📊', name: 'Stability & Bode Master', topicTitle: 'Topic 4.0: Stability & Performance Test', reqSec: 3 }
+      ];
+
+      function buildPage() {
+        var sess = window.DJJAuth ? window.DJJAuth.loadSession() : null;
+        var profile = (sess && sess.user) || { name: 'STUDENT', matric: 'PMM', student_class: 'DKM', role: 'student' };
+        var isStaff = !!(window.DJJAuth && window.DJJAuth.isStaffOrAdmin(profile));
+
+        document.getElementById('ach-student-sub').textContent =
+          String(profile.name || 'STUDENT').toUpperCase() + ' (' + String(profile.matric || 'PMM').toUpperCase() + ') • Class: ' + String(profile.student_class || 'DKM').toUpperCase() +
+          (isStaff ? ' • Staff/Admin Preview Mode' : '');
+
+        var totalSecDone = 0;
+        var totalSecMax = 0;
+        var topicMedalsEarned = 0;
+        var quizzesDone = 0;
+        var rows = [];
+
+        TOPIC_META.forEach(function (tm) {
+          totalSecMax += tm.reqSec;
+          var pct = (window.DJMTracker && typeof window.DJMTracker.getTopicPercent === 'function')
+            ? window.DJMTracker.getTopicPercent(tm.id, tm.reqSec)
+            : 0;
+          var secDone = Math.round((pct / 100) * tm.reqSec);
+          totalSecDone += secDone;
+          var quizDone = !!(window.DJMTracker && window.DJMTracker.isQuizSubmitted(tm.pageSlug));
+          if (quizDone) quizzesDone++;
+          var earned = pct >= 100;
+          if (earned) topicMedalsEarned++;
+          rows.push({
+            meta: tm,
+            secDone: secDone,
+            reqSec: tm.reqSec,
+            secPct: pct,
+            quizDone: quizDone,
+            earned: earned
+          });
+        });
+
+        var overallPct = totalSecMax ? Math.round((totalSecDone / totalSecMax) * 100) : 0;
+        var coreDone = rows.slice(0, 4).every(function (r) { return r.earned; });
+        var masterEarned = coreDone && topicMedalsEarned >= 4;
+        var totalMedals = topicMedalsEarned + (masterEarned ? 1 : 0);
+
+        // 3 Competency Dimensions
+        var cProgScore = Math.round(((rows[0].secPct + rows[1].secPct) / 2));
+        var logicScore = Math.round(((rows[2].secPct + rows[3].secPct) / 2));
+        var focusScore = Math.min(100, Math.round((overallPct * 0.75) + ((quizzesDone / 4) * 25)));
+        var composite = Math.round((cProgScore * 0.35) + (logicScore * 0.35) + (focusScore * 0.3));
+
+        var tierLabel = 'Emerging Control Engineer';
+        if (composite >= 85 && coreDone) tierLabel = 'Distinction-Ready Control Engineer';
+        else if (composite >= 65) tierLabel = 'Capable Embedded C Developer';
+        else if (composite >= 40) tierLabel = 'Developing C Programmer';
+
+        // Hero KPIs
+        document.getElementById('kpi-overall').textContent = overallPct + '%';
+        document.getElementById('kpi-medals').textContent = totalMedals + ' / 7';
+        document.getElementById('kpi-quizzes').textContent = quizzesDone + ' / 6';
+        document.getElementById('kpi-tier').textContent = tierLabel;
+
+        // Journey Map
+        var mapHtml = rows.map(function (r) {
+          var cls = r.earned ? 'earned' : (r.secDone > 0 ? 'current' : 'locked');
+          var pill = r.earned
+            ? '<span class="j-pill j-pill-earned">✓ Medal Earned</span>'
+            : '<a href="' + r.meta.href + '" class="j-pill j-pill-curr">▶ Continue (' + r.secDone + '/' + r.reqSec + ')</a>';
+          return '<div class="j-node ' + cls + '">'
+            + '<div class="j-medal">' + (r.earned ? r.meta.medal : (r.secDone > 0 ? '🎯' : '🔒')) + '</div>'
+            + '<div class="j-stage">' + (r.meta.id === 6 ? 'Bonus Stage' : ('Stage ' + r.meta.id)) + '</div>'
+            + '<div class="j-title">' + r.meta.name + '</div>'
+            + '<div class="j-sub">' + r.meta.topicTitle + '<br>Sections: ' + r.secDone + '/' + r.reqSec + (r.quizDone ? ' • Quiz ✓' : '') + '</div>'
+            + pill + '</div>';
+        }).join('');
+
+        mapHtml += '<div class="j-node ' + (masterEarned ? 'earned' : (overallPct >= 60 ? 'current' : 'locked')) + '">'
+          + '<div class="j-medal">' + (masterEarned ? '🏆' : '🔒') + '</div>'
+          + '<div class="j-stage">Final Trophy</div>'
+          + '<div class="j-title">DJM50272 C Master</div>'
+          + '<div class="j-sub">Complete all 4 official DJM50272 Control Systems topic medals</div>'
+          + (masterEarned
+              ? '<span class="j-pill j-pill-earned">🏆 Master Trophy</span>'
+              : '<a href="index.html" class="j-pill j-pill-curr">🚀 View Course Roadmap</a>')
+          + '</div>';
+        document.getElementById('journey-map').innerHTML = mapHtml;
+
+        // Special Badges
+        var bonuses = [
+          { ico: '⚡', title: 'Sequential Discipline Badge', earned: topicMedalsEarned >= 3, desc: 'Complete 100% of sequential sections in at least 3 course modules.' },
+          { ico: '📝', title: 'Quiz Challenger Badge', earned: quizzesDone >= 3, desc: 'Submit end-of-topic MCQ quizzes across 3 or more modules.' },
+          { ico: '📡', title: 'Stability & PID Ready Badge', earned: rows[3].earned, desc: 'Complete all sections of Topic 4.0 (Stability, Root Locus & Bode, NodeMCU, DHT11 & HC-SR04).' }
+        ];
+        document.getElementById('bonus-grid').innerHTML = bonuses.map(function (b) {
+          return '<div class="bonus-card ' + (b.earned ? 'earned' : 'locked') + '">'
+            + '<div class="bonus-ico">' + b.ico + '</div>'
+            + '<div><div style="font-weight:800; font-size:0.88rem; color:#14304E;">' + b.title + ' ' + (b.earned ? '<span style="color:#166534;">✓</span>' : '<span style="color:#64748B;">(Locked)</span>') + '</div>'
+            + '<div style="font-size:0.78rem; color:#475569;">' + b.desc + '</div></div></div>';
+        }).join('');
+
+        var cProgMsg = cProgScore >= 80
+          ? 'Strong mastery of algorithms, IPO analysis, C program structure, format specifiers, and file I/O streams.'
+          : (cProgScore >= 40
+              ? 'Good foundational progress in Topics 1-3. Complete remaining C fundamentals and file I/O exercises to solidify syntax fluency.'
+              : 'Begin with Topic 1.0 (Open/Closed-Loop Control) and work sequentially through Topics 2.0 to 4.0.');
+        var logicMsg = logicScore >= 80
+          ? 'Excellent command of selection statements, looping constructs, 1D/2D arrays, modular functions, and Arduino/NodeMCU IoT interfacing.'
+          : (logicScore >= 40
+              ? 'Steady progress in control logic and embedded applications. Use the interactive trace studios in Topic 4.0 and Topic 5.0 to sharpen debugging skills.'
+              : 'Unlock control structures, loops, arrays, and IoT prototyping modules to build real engineering C applications.');
+        var focusMsg = focusScore >= 80
+          ? 'Outstanding self-directed revision discipline! Consistent sequential progress and quiz verification across modules.'
+          : 'Completed ' + totalSecDone + '/' + totalSecMax + ' sections and ' + quizzesDone + '/4 topic quizzes. Continue ticking off each section in order to build full portfolio evidence.';
+
+        document.getElementById('comp-grid').innerHTML = ''
+          + '<div class="comp-box"><div class="comp-head"><span>💻 Core C Fundamentals (T1-T3)</span><span>' + cProgScore + '%</span></div><div class="comp-track"><div class="comp-fill" style="width:' + cProgScore + '%;"></div></div><div class="comp-desc">' + cProgMsg + '</div></div>'
+          + '<div class="comp-box" style="border-left-color:#0F766E;"><div class="comp-head"><span>🔀 Logic, Arrays &amp; IoT (T4-T5 + Fn)</span><span>' + logicScore + '%</span></div><div class="comp-track"><div class="comp-fill" style="width:' + logicScore + '%; background:#0F766E;"></div></div><div class="comp-desc">' + logicMsg + '</div></div>'
+          + '<div class="comp-box" style="border-left-color:#E1AB37;"><div class="comp-head"><span>🎯 Self-Study Discipline</span><span>' + focusScore + '%</span></div><div class="comp-track"><div class="comp-fill" style="width:' + focusScore + '%; background:#D97706;"></div></div><div class="comp-desc">' + focusMsg + '</div></div>';
+
+        var potentialMsg = '<strong>🌟 Overall Readiness Tier: ' + tierLabel + '</strong><br>'
+          + 'You have completed <strong>' + totalSecDone + ' of ' + totalSecMax + '</strong> guided sections (' + overallPct + '%) and earned <strong>' + totalMedals + ' of 7</strong> course medals. '
+          + 'Consistent hands-on coding in C and Arduino/NodeMCU directly strengthens your Continuous Assessment (100% CA) performance across Theoretical Test, Practical Tasks, Practical Test, and Project Presentation.';
+        document.getElementById('potential-box').innerHTML = potentialMsg;
+
+        // Populate Printable Certificate
+        document.getElementById('cert-type-badge').textContent = masterEarned ? 'CERTIFICATE OF COMPLETION' : 'INTERIM ACHIEVEMENT STATEMENT';
+        document.getElementById('cert-heading').textContent = masterEarned
+          ? 'Certificate of Course Completion & Control Systems Readiness'
+          : 'Individual Achievement & Programming Readiness Statement';
+        document.getElementById('cert-date-line').textContent = 'Issued: ' + new Date().toLocaleDateString('en-MY', { year: 'numeric', month: 'short', day: 'numeric' });
+        document.getElementById('cert-name').textContent = String(profile.name || 'STUDENT').toUpperCase();
+        document.getElementById('cert-id-line').textContent = 'Matric No.: ' + String(profile.matric || '-').toUpperCase() + '  •  Class: ' + String(profile.student_class || '-').toUpperCase() + '  •  Course Completion: ' + overallPct + '%';
+        document.getElementById('cert-tier-foot').textContent = tierLabel + ' (' + totalMedals + '/7 Medals)';
+
+        var earnedList = rows.filter(function (r) { return r.earned; });
+        document.getElementById('cert-medals-strip').innerHTML = earnedList.length
+          ? earnedList.map(function (r) {
+              return '<span style="background:#FFFBEB; border:1.5px solid #E1AB37; color:#14304E; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:800;">' + r.meta.medal + ' ' + r.meta.name + '</span>';
+            }).join('') + (masterEarned ? '<span style="background:#14304E; color:#FFE6A8; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:800;">🏆 DJM50272 C Master</span>' : '')
+          : '<span style="font-size:0.8rem; color:#64748B;">Complete all sections in Topic 1.0 to earn your first medal.</span>';
+
+        document.getElementById('cert-topic-tbody').innerHTML = rows.map(function (r) {
+          return '<tr><td><strong>' + r.meta.topicTitle + '</strong></td>'
+            + '<td>' + r.secDone + ' / ' + r.reqSec + ' (' + r.secPct + '%)</td>'
+            + '<td>' + (r.quizDone ? '✅ Submitted' : 'Not yet submitted') + '</td>'
+            + '<td>' + (r.earned ? ('<strong>' + r.meta.medal + ' ' + r.meta.name + '</strong>') : (r.secDone > 0 ? 'In Progress' : 'Not Started')) + '</td></tr>';
+        }).join('');
+
+        document.getElementById('cert-commentary').innerHTML = ''
+          + '<div style="font-weight:800; color:#14304E; margin-bottom:0.45rem;">Individual Programming Competency Summary:</div>'
+          + '<p style="margin:0 0 0.45rem;"><strong>1. Core C Fundamentals (' + cProgScore + '%):</strong> ' + cProgMsg + '</p>'
+          + '<p style="margin:0 0 0.45rem;"><strong>2. Control Logic, Arrays &amp; IoT (' + logicScore + '%):</strong> ' + logicMsg + '</p>'
+          + '<p style="margin:0;"><strong>3. Self-Study Discipline (' + focusScore + '%):</strong> ' + focusMsg + '</p>';
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        buildPage();
+        if (window.DJMTracker && typeof window.DJMTracker.syncFromServer === 'function') {
+          window.DJMTracker.syncFromServer().then(function (changed) {
+            if (changed) buildPage();
+          });
+        }
+        document.getElementById('btn-print-cert').addEventListener('click', function () { window.print(); });
+      });
+    })();
+  </script>
+</body>
+</html>

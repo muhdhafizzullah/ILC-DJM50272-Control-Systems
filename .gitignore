@@ -1,0 +1,10 @@
+# Do not push copyrighted eBooks or heavy editable PowerPoint source decks to GitHub
+Materials/02-ebook/
+*.pptx
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+~$*

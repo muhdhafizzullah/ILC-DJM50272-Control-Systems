@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 2.0: Controller Principle | DJM50272 ILC (PMM)</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body data-page="topic2" data-topic="2">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-code">DJM50272 - Control Systems</span>
+          <span class="brand-sub">Politeknik Merlimau Melaka (JKM)</span>
+        </div>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="topic1.html" class="nav-link">Topic 1</a>
+        <a href="topic2.html" class="nav-link active">Topic 2</a>
+        <a href="topic3.html" class="nav-link">Topic 3</a>
+        <a href="topic4.html" class="nav-link">Topic 4</a>
+        <a href="glossary.html" class="nav-link">Glossary</a>
+        <a href="interactive_slides.html" class="nav-link">Live Slides</a>
+        <a href="my_achievements.html" class="nav-link">Achievements</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <span class="badge badge-info">Topic 2.0 | CLO1 (C4, PLO2) &amp; CLO2 | 20.0 Hours SLT</span>
+      <h1 style="margin:0.4rem 0 0.5rem;">2.0 Controller Principle</h1>
+      <p>Analyze process lagging theory, ON/OFF two-position control, Proportional (P), Integral (I), Derivative (D), and Composite (PI, PD, PID) controller equations, graphs, and industrial applications.</p>
+    </section>
+
+    <!-- Section 2.1 -->
+    <section class="content-card trackable-section" id="t2-1" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>2.1 Lagging Theory in Process Control</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t2-s1"> Mark 2.1 Done</label>
+      </div>
+      <p><strong>Lagging</strong> is the time delay between a change in the control input and the resulting change in the measured process variable. Two primary types exist in mechanical processes:</p>
+      <ul style="line-height:1.7;">
+        <li><strong>Distance / Velocity Lag (Dead Time):</strong> Pure transport delay while fluid or material moves across distance <code>d</code> at velocity <code>v</code>:<br>
+          <code>L = d / v</code> (seconds), where <code>d</code> is distance (m) and <code>v</code> is velocity (m/s). No response occurs until <code>t = L</code>.</li>
+        <li><strong>Transfer Lag (Capacity / Resistance Lag):</strong> Exponential delay caused by energy or mass storage capacity and flow resistance (e.g., thermal capacitance of a boiler wall or hydraulic tank filling).</li>
+      </ul>
+    </section>
+
+    <!-- Section 2.2 -->
+    <section class="content-card trackable-section" id="t2-2" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>2.2 Principle of ON/OFF Control</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t2-s2"> Mark 2.2 Done</label>
+      </div>
+      <p>In <strong>ON/OFF (Two-Position) Control</strong>, the final control element has only two states: fully ON (100%) when error exceeds the upper threshold, or fully OFF (0%) when below the lower threshold.</p>
+      <ul style="line-height:1.7;">
+        <li><strong>Key Characteristics:</strong> Simple, low-cost hardware (thermostats, domestic ovens, water heaters), but produces continuous oscillation (cycling) around the set point.</li>
+        <li><strong>Key Terms:</strong> <em>Set Point</em> (target value), <em>Average Value</em> (midpoint of oscillation), <em>Exceeded Increment Rate</em> (overshoot above SP due to process lag), and <em>Decrement Rate</em> (undershoot below SP).</li>
+        <li><strong>Differential Gap (Deadband):</strong> A small neutral zone around the set point prevents rapid chattering and premature relay/valve wear.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2.3 -->
+    <section class="content-card trackable-section" id="t2-3" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>2.3 Proportional Control System (P)</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t2-s3"> Mark 2.3 Done</label>
+      </div>
+      <p>A <strong>Proportional (P) Controller</strong> generates a smooth, continuous output directly proportional to the error signal:</p>
+      <div style="background:#EFF6FF;border-left:4px solid #1D4ED8;padding:0.75rem 1rem;border-radius:8px;margin:0.65rem 0;font-weight:700;">
+        p(t) = Kp * ep(t) + p0 &nbsp;&nbsp;|&nbsp;&nbsp; Proportional Band (PB%) = (100 / Kp)%
+      </div>
+      <p>Where <code>Kp</code> is proportional gain, <code>ep(t)</code> is percentage error, and <code>p0</code> is controller output at zero error (bias, typically 50%). Increasing <code>Kp</code> speeds up response and reduces steady-state error, but <strong>P-only control cannot eliminate steady-state offset completely</strong> under a sustained load change, and excessive <code>Kp</code> induces instability.</p>
+    </section>
+
+    <!-- Section 2.4 -->
+    <section class="content-card trackable-section" id="t2-4" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>2.4 Integral Control System (I)</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t2-s4"> Mark 2.4 Done</label>
+      </div>
+      <p>An <strong>Integral (I) Controller</strong> (reset mode) changes controller output at a rate proportional to the error, accumulating past error over time:</p>
+      <div style="background:#F0FDF4;border-left:4px solid #15803D;padding:0.75rem 1rem;border-radius:8px;margin:0.65rem 0;font-weight:700;">
+        p(t) = Ki * Integral[ ep(t) dt ] + p(0) &nbsp;&nbsp;where&nbsp;&nbsp; Ki = 1 / Ti
+      </div>
+      <p><strong>Key Characteristic:</strong> Integral action continues adjusting the actuator as long as any non-zero error persists, completely <strong>eliminating steady-state offset</strong>. However, pure Integral control is sluggish and can cause larger overshoot if <code>Ki</code> is too high.</p>
+    </section>
+
+    <!-- Section 2.5 -->
+    <section class="content-card trackable-section" id="t2-5" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>2.5 Derivative Control System (D)</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t2-s5"> Mark 2.5 Done</label>
+      </div>
+      <p>A <strong>Derivative (D) Controller</strong> (rate mode) responds to how fast the error is changing, anticipating future error trends:</p>
+      <div style="background:#FEF3C7;border-left:4px solid #D97706;padding:0.75rem 1rem;border-radius:8px;margin:0.65rem 0;font-weight:700;">
+        p(t) = Kd * (d ep / dt)
+      </div>
+      <p><strong>Key Characteristic:</strong> Derivative action adds damping, cuts peak overshoot, and shortens settling time. Because <code>d(constant)/dt = 0</code>, Derivative control <strong>cannot be used alone</strong> (it produces zero output for a constant error) and amplifies high-frequency sensor noise.</p>
+    </section>
+
+    <!-- Section 2.6 -->
+    <section class="content-card trackable-section" id="t2-6" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>2.6 Composite Control Systems (PI, PD, PID)</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t2-s6"> Mark 2.6 Done</label>
+      </div>
+      <div class="table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr><th>Mode</th><th>Equation</th><th>Key Strengths &amp; Industrial Use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>PI</strong></td><td><code>p(t) = Kp*e(t) + Ki*Integral(e dt) + p0</code></td><td>Fast P response + zero steady-state offset from I. Ideal for flow &amp; pressure loops with sensor noise.</td></tr>
+            <tr><td><strong>PD</strong></td><td><code>p(t) = Kp*e(t) + Kd*(de/dt) + p0</code></td><td>Fast response with low overshoot and high damping. Common in robotic positioning &amp; servo actuators.</td></tr>
+            <tr><td><strong>PID</strong></td><td><code>p(t) = Kp*e(t) + Ki*Integral(e dt) + Kd*(de/dt) + p0</code></td><td>Combines speed (P), zero steady-state error (I), and overshoot damping (D). Industry standard for thermal &amp; process loops.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure style="margin:1rem 0;text-align:center;">
+        <svg viewBox="0 0 760 210" width="100%" style="max-width:740px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;" role="img" aria-label="Parallel PID Controller Block Diagram">
+          <defs>
+            <marker id="arrPid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B3B60"/>
+            </marker>
+          </defs>
+          <text x="380" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0B3B60">Figure 2.1: Parallel PID Controller Structure</text>
+          <line x1="30" y1="115" x2="140" y2="115" stroke="#0B3B60" stroke-width="2.5" marker-end="url(#arrPid)"/>
+          <text x="82" y="106" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B3B60">Error e(t)</text>
+          <circle cx="145" cy="115" r="4" fill="#0B3B60"/>
+          <!-- P Branch -->
+          <polyline points="145,115 145,55 245,55" fill="none" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrPid)"/>
+          <rect x="247" y="37" width="170" height="36" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="332" y="59" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E3A8A">Proportional: Kp * e(t)</text>
+          <polyline points="417,55 510,55 510,98" fill="none" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrPid)"/>
+          <!-- I Branch -->
+          <line x1="145" y1="115" x2="245" y2="115" stroke="#15803D" stroke-width="2" marker-end="url(#arrPid)"/>
+          <rect x="247" y="97" width="170" height="36" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+          <text x="332" y="119" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">Integral: Ki * Integral(e dt)</text>
+          <line x1="417" y1="115" x2="493" y2="115" stroke="#15803D" stroke-width="2" marker-end="url(#arrPid)"/>
+          <!-- D Branch -->
+          <polyline points="145,115 145,175 245,175" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrPid)"/>
+          <rect x="247" y="157" width="170" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="332" y="179" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400E">Derivative: Kd * (de/dt)</text>
+          <polyline points="417,175 510,175 510,132" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrPid)"/>
+          <!-- Summing Junction -->
+          <circle cx="510" cy="115" r="16" fill="#FFFFFF" stroke="#0B3B60" stroke-width="2.5"/>
+          <text x="510" y="120" text-anchor="middle" font-size="15" font-weight="bold" fill="#0B3B60">+</text>
+          <line x1="526" y1="115" x2="700" y2="115" stroke="#0B3B60" stroke-width="2.5" marker-end="url(#arrPid)"/>
+          <text x="615" y="106" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B3B60">Controller Output p(t)</text>
+        </svg>
+      </figure>
+
+      <!-- Interactive Lab 2: PID Tuning -->
+      <div data-djm-lab="pid-tuning" style="margin-top:1.25rem;"></div>
+    </section>
+
+    <!-- Paper-Work Auto-Checker -->
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <div data-djm-checker="2"></div>
+    </section>
+
+    <!-- Topic 2 Quiz -->
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <div id="quiz-container-2"></div>
+    </section>
+
+    <!-- Sources & Citations -->
+    <section class="content-card card-sources">
+      <h2>Sources &amp; Citations (Topic 2.0)</h2>
+      <ul style="line-height:1.7;font-size:0.9rem;color:#334155;">
+        <li>Nise, N. S. (2020). <em>Control Systems Engineering</em> (8th Edition), Chapter 9: PID Controllers. Wiley.</li>
+        <li>Bolton, W. (2019). <em>Mechatronics</em> (7th Edition), Chapter 14: Closed-Loop Controllers (ON/OFF, P, I, D, PID). Pearson.</li>
+        <li>Golnaraghi, F., &amp; Kuo, B. C. (2017). <em>Automatic Control Systems</em> (10th Edition). McGraw Hill.</li>
+        <li>JPPKK Official Syllabus: <em>DJM50272 Control System</em> (Section 2.0, Effective Session I 2024/2025).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>Politeknik Merlimau Melaka | Jabatan Kejuruteraan Mekanikal (JKM)</div>
+      <div class="footer-code">PMM/DJM50272/V2026-E1</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/task-telemetry.js"></script>
+  <script src="assets/js/live-page-sync.js"></script>
+  <script src="assets/js/sims/control-labs.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof DJMQuiz !== 'undefined') {
+        DJMQuiz.init(2, [
+          {
+            question: 'Fluid travels through a pipe at v = 2.5 m/s to a sensor located d = 15 m downstream. What is the distance/velocity lag L?',
+            options: ['37.5 s', '6.0 s', '0.17 s', '12.5 s'],
+            correct: 1,
+            explanation: 'Distance/velocity lag is L = d / v = 15 / 2.5 = 6.0 seconds.'
+          },
+          {
+            question: 'What is the main drawback of pure Proportional (P) control when a sustained load disturbance occurs?',
+            options: [
+              'It cannot respond smoothly',
+              'It always leaves a permanent steady-state error (offset)',
+              'It requires differentiating noisy sensor signals',
+              'It switches only between 0% and 100%'
+            ],
+            correct: 1,
+            explanation: 'Proportional-only control requires a non-zero error to sustain a shifted actuator position, causing steady-state offset.'
+          },
+          {
+            question: 'Which controller mode is specifically added to eliminate steady-state offset?',
+            options: ['ON/OFF mode', 'Derivative (D) mode', 'Integral (I) mode', 'Open-loop feedforward'],
+            correct: 2,
+            explanation: 'Integral control accumulates error over time until the steady-state error is driven to zero.'
+          },
+          {
+            question: 'Why is Derivative (D) control never used by itself in an industrial loop?',
+            options: [
+              'It produces zero output whenever error is constant (de/dt = 0)',
+              'It slows down transient response',
+              'It eliminates proportional gain',
+              'It only works with pneumatic valves'
+            ],
+            correct: 0,
+            explanation: 'A constant steady-state error has zero derivative (de/dt = 0), so a D-only controller would take no corrective action.'
+          },
+          {
+            question: 'A Proportional controller has Kp = 4, p0 = 30%, and error ep = 5%. What is the controller output p?',
+            options: ['39%', '50%', '120%', '10%'],
+            correct: 1,
+            explanation: 'Using p = Kp * ep + p0 = (4 * 5) + 30 = 20 + 30 = 50%.'
+          }
+        ]);
+      }
+    });
+  </script>
+</body>
+</html>

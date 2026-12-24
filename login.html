@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Portal | DJM50272 - Control Systems ILC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0E2339 0%, #14304E 55%, #1E69AA 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .login-card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 490px;
+      border-radius: 14px;
+      border-top: 5px solid #E1AB37;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .login-head {
+      background: #14304E;
+      color: #FFFFFF;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .login-head h1 { font-size: 1.15rem; margin: 0 0 0.25rem; color: #FFFFFF; }
+    .login-head p { font-size: 0.84rem; margin: 0; color: #D2E3F4; }
+    .login-head img { height: 46px; background: #FFF; padding: 3px 6px; border-radius: 6px; flex-shrink: 0; }
+    .role-selector-box {
+      background: #EFF6FB;
+      border-bottom: 1px solid #C9DCEB;
+      padding: 0.9rem 1.35rem;
+    }
+    .role-selector-box label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #14304E;
+      margin-bottom: 0.4rem;
+    }
+    .role-select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #14304E;
+      background: #FFFFFF;
+      border: 2px solid #1E69AA;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sub-tabs {
+      display: flex;
+      background: #F7FAFD;
+      border-bottom: 1px solid #C9DCEB;
+    }
+    .sub-tab {
+      flex: 1;
+      padding: 0.7rem 0.5rem;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #46586C;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: #FFFFFF;
+      color: #14304E;
+      border-bottom: 3px solid #1E69AA;
+    }
+    .login-body { padding: 1.25rem 1.35rem 1.4rem; }
+    .field { margin-bottom: 0.85rem; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 700; color: #14304E; margin-bottom: 0.3rem; }
+    .field input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+      border: 1.5px solid #C9DCEB;
+      border-radius: 6px;
+      color: #1B2838;
+    }
+    .field input:focus { outline: none; border-color: #1E69AA; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .btn-full {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.25rem;
+    }
+    .btn-primary { background: #1E69AA; color: #FFFFFF; }
+    .btn-primary:hover { background: #154C7D; }
+    .btn-gold { background: #E1AB37; color: #14304E; }
+    .btn-gold:hover { background: #F0BC4D; }
+    .status-msg {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      display: none;
+    }
+    .status-msg.error { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .status-msg.ok { display: block; background: #E8F6EC; color: #14532D; border: 1px solid #86EFAC; }
+    .status-msg.info { display: block; background: #FFF8E6; color: #7A5200; border: 1px solid #E1AB37; }
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.35rem 0 0.75rem;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0.15rem 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1E69AA;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; color: #14304E; }
+    .email-note {
+      background: #FFF8E6;
+      border: 1px solid #E1AB37;
+      border-left: 4px solid #E1AB37;
+      color: #5C3D00;
+      border-radius: 6px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-bottom: 0.85rem;
+    }
+    .back-login-row {
+      text-align: center;
+      margin-top: 0.85rem;
+    }
+    .login-foot {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #46586C;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #EFF6FB;
+    }
+    @media (max-width: 480px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card" role="main" aria-labelledby="portal-heading">
+    <div class="login-head">
+      <div>
+        <h1 id="portal-heading">🔒 DJM50272 - Control Systems</h1>
+        <p>Interactive Learning Course (ILC) • Politeknik Merlimau Melaka</p>
+      </div>
+      <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Prominent Role Dropdown -->
+    <div class="role-selector-box">
+      <label for="roleDropdown">Select User Role:</label>
+      <select id="roleDropdown" class="role-select">
+        <option value="student">👤 Student</option>
+        <option value="staff">🛡️ Staff / Lecturer</option>
+        <option value="admin">👑 Course Administrator (Admin)</option>
+      </select>
+    </div>
+
+    <!-- Student Sub-Tabs (Hidden for Staff / Admin) -->
+    <div class="sub-tabs" id="studentSubTabs">
+      <button type="button" class="sub-tab active" id="tabLogin">🔓 Login</button>
+      <button type="button" class="sub-tab" id="tabRegister">📧 Register (TAC)</button>
+      <button type="button" class="sub-tab" id="tabReset">🔑 Forgot Password</button>
+    </div>
+
+    <div class="login-body">
+      <!-- PANEL 1: LOGIN -->
+      <form id="panelLogin">
+        <div class="field">
+          <label for="loginId" id="loginIdLabel">Registered Email or Student Registration No.</label>
+          <input type="text" id="loginId" placeholder="Enter your registered email or registration no." autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
+        <div class="forgot-row">
+          <button type="button" class="link-btn" id="btnForgotPass">🔑 Forgot Password?</button>
+        </div>
+        <button type="submit" class="btn-full btn-primary" id="btnLoginSubmit">🔓 Login to Course</button>
+        <div id="loginMsg" class="status-msg" role="status"></div>
+      </form>
+
+      <!-- PANEL 2: STUDENT 3-LAYER TAC REGISTRATION -->
+      <form id="panelRegister" style="display:none;">
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. AHMAD BIN ALI" style="text-transform:uppercase;" required>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="regMatric">Student Registration No. (Matric)</label>
+            <input type="text" id="regMatric" placeholder="Enter your registration no." style="text-transform:uppercase;" required>
+          </div>
+          <div class="field">
+            <label for="regClass">Class / Section</label>
+            <input type="text" id="regClass" placeholder="e.g. DTP2C (no spaces)" style="text-transform:uppercase;" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regCode">🔑 Lecturer Access Code</label>
+          <input type="text" id="regCode" placeholder="Enter active access code from your lecturer" style="text-transform:uppercase;font-weight:700;" required>
+        </div>
+        <div class="field">
+          <label for="regEmail">Active Email Address (6-digit TAC will be sent here)</label>
+          <input type="email" id="regEmail" placeholder="Enter your email address" required>
+        </div>
+        <button type="button" class="btn-full btn-gold" id="btnSendTac">📧 Step 1: Send 6-Digit Email TAC</button>
+
+        <div id="regStep2" style="display:none;margin-top:0.85rem;padding-top:0.85rem;border-top:1px dashed #C9DCEB;">
+          <div class="field">
+            <label for="regTac">Enter 6-Digit TAC from Email</label>
+            <input type="text" id="regTac" maxlength="6" inputmode="numeric" placeholder="e.g. 482910" style="letter-spacing:4px;font-weight:700;text-align:center;">
+          </div>
+          <div class="field">
+            <label for="regPass">Create Password (min 6 characters)</label>
+            <input type="password" id="regPass" minlength="6" placeholder="Create a new password" autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn-full btn-primary">✅ Step 2: Verify TAC &amp; Complete Registration</button>
+        </div>
+        <div id="regMsg" class="status-msg" role="status"></div>
+      </form>
+
+      <!-- PANEL 3: SELF-SERVICE FORGOT / RESET PASSWORD -->
+      <form id="panelReset" style="display:none;">
+        <p style="font-size:0.86rem;color:#46586C;margin:0 0 0.65rem;">Forgot your password? Enter your registered email address below to receive a 6-digit Reset TAC.</p>
+        <div class="email-note" role="note">
+          <strong>📌 Note:</strong> The 6-digit Reset TAC will be sent to your <strong>registered email address</strong> (valid for 10 minutes). Please check both your <strong>Inbox</strong> and <strong>Spam / Junk</strong> folder if you do not receive it within a minute.
+        </div>
+        <div class="field">
+          <label for="resetEmail">Registered Email</label>
+          <input type="email" id="resetEmail" placeholder="Enter your registered email" autocomplete="email" required>
+        </div>
+        <button type="button" class="btn-full btn-gold" id="btnSendResetTac">📧 Step 1: Send Reset TAC to Email</button>
+        <div id="resetStep2" style="display:none;margin-top:0.85rem;padding-top:0.85rem;border-top:1px dashed #C9DCEB;">
+          <div class="field">
+            <label for="resetTac">6-Digit Reset TAC (from your registered email)</label>
+            <input type="text" id="resetTac" maxlength="6" inputmode="numeric" placeholder="e.g. 482910" style="letter-spacing:4px;font-weight:700;text-align:center;">
+          </div>
+          <div class="field">
+            <label for="resetNewPass">New Password (min 6 characters)</label>
+            <input type="password" id="resetNewPass" minlength="6" placeholder="Enter new password" autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn-full btn-primary">✅ Step 2: Save New Password</button>
+        </div>
+        <div id="resetMsg" class="status-msg" role="status"></div>
+        <div class="back-login-row">
+          <button type="button" class="link-btn" id="btnBackToLogin">← Back to Login</button>
+        </div>
+      </form>
+
+      <div class="login-foot">
+        PMM/DJM50272/JMHZ/V2027-E1 • Restricted access for registered students, staff, and administrators only.
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawNext = params.get('next') || 'index.html';
+      const safeNext = (/^[a-zA-Z0-9_.-]+\.html([?#].*)?$/.test(rawNext) && !rawNext.startsWith('login.html'))
+        ? rawNext
+        : 'index.html';
+
+      if (window.DJJAuth && window.DJJAuth.loadSession()) {
+        if (window.DJJAuth.isIdleExpired && window.DJJAuth.isIdleExpired()) {
+          window.DJJAuth.clearSession();
+        } else {
+          window.location.replace(safeNext);
+          return;
+        }
+      }
+
+      const roleDropdown = document.getElementById('roleDropdown');
+      const studentSubTabs = document.getElementById('studentSubTabs');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const tabReset = document.getElementById('tabReset');
+      const panelLogin = document.getElementById('panelLogin');
+      const panelRegister = document.getElementById('panelRegister');
+      const panelReset = document.getElementById('panelReset');
+      const loginIdLabel = document.getElementById('loginIdLabel');
+      const loginIdInput = document.getElementById('loginId');
+      const loginMsg = document.getElementById('loginMsg');
+      const regMsg = document.getElementById('regMsg');
+      const resetMsg = document.getElementById('resetMsg');
+      const btnSendTac = document.getElementById('btnSendTac');
+      const btnSendResetTac = document.getElementById('btnSendResetTac');
+      const btnForgotPass = document.getElementById('btnForgotPass');
+      const btnBackToLogin = document.getElementById('btnBackToLogin');
+
+      function showMsg(el, cls, txt) {
+        el.className = 'status-msg ' + cls;
+        el.textContent = txt;
+      }
+
+      function startCooldown(btn, defaultLabel, seconds) {
+        let left = seconds;
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.textContent = `⏳ Wait ${left}s before resending TAC...`;
+        const iv = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(iv);
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.textContent = defaultLabel;
+          } else {
+            btn.textContent = `⏳ Wait ${left}s before resending TAC...`;
+          }
+        }, 1000);
+      }
+
+      function showPanel(name) {
+        [tabLogin, tabRegister, tabReset].forEach(t => t.classList.remove('active'));
+        panelLogin.style.display = 'none';
+        panelRegister.style.display = 'none';
+        panelReset.style.display = 'none';
+        if (name === 'register') {
+          tabRegister.classList.add('active');
+          panelRegister.style.display = 'block';
+        } else if (name === 'reset') {
+          tabReset.classList.add('active');
+          panelReset.style.display = 'block';
+        } else {
+          tabLogin.classList.add('active');
+          panelLogin.style.display = 'block';
+        }
+      }
+
+      function syncRoleUI() {
+        const r = roleDropdown.value;
+        if (r === 'student') {
+          studentSubTabs.style.display = 'flex';
+          loginIdLabel.textContent = 'Registered Email or Student Registration No.';
+          loginIdInput.placeholder = 'Enter your registered email or registration no.';
+        } else {
+          studentSubTabs.style.display = 'none';
+          showPanel('login');
+          loginIdLabel.textContent = 'Staff Code or Official Email';
+          loginIdInput.placeholder = 'Enter your staff code or official email';
+        }
+        loginMsg.className = 'status-msg';
+      }
+
+      roleDropdown.addEventListener('change', syncRoleUI);
+      tabLogin.addEventListener('click', () => showPanel('login'));
+      tabRegister.addEventListener('click', () => showPanel('register'));
+      tabReset.addEventListener('click', () => showPanel('reset'));
+      btnForgotPass.addEventListener('click', () => {
+        showPanel('reset');
+        const typedId = loginIdInput.value.trim();
+        const resetEmailEl = document.getElementById('resetEmail');
+        if (typedId.includes('@') && !resetEmailEl.value.trim()) {
+          resetEmailEl.value = typedId;
+        }
+        resetMsg.className = 'status-msg';
+        resetEmailEl.focus();
+      });
+      btnBackToLogin.addEventListener('click', () => showPanel('login'));
+      syncRoleUI();
+
+      // Idle auto-logout notice (?timeout=1)
+      if (params.get('timeout') === '1') {
+        const idleMin = window.DJJAuth && window.DJJAuth.getIdleMinutes ? window.DJJAuth.getIdleMinutes() : 30;
+        showMsg(loginMsg, 'info', `You were logged out automatically after ${idleMin} minutes of inactivity. Please log in again.`);
+      }
+
+      // Show confirmation when opened via lecturer invite link (?api=...) or session expiry (?expired=1)
+      if (params.get('expired') === '1') {
+        showMsg(loginMsg, 'error', '⛔ Your Academic Session batch access has expired. Please contact your lecturer if you need renewal.');
+      } else if (params.get('api')) {
+        showMsg(loginMsg, 'ok', '✅ Course API link synced automatically. You may now log in or register.');
+      }
+
+      panelLogin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const identifier = loginIdInput.value.trim();
+        const password = document.getElementById('loginPass').value;
+        const requested_role = roleDropdown.value;
+        showMsg(loginMsg, 'info', 'Verifying credentials...');
+        const resp = await window.DJJAuth.apiCall({
+          action: 'login',
+          email: identifier,
+          identifier: identifier,
+          password: password,
+          requested_role: requested_role
+        });
+        if (!resp.ok) {
+          showMsg(loginMsg, 'error', resp.error || 'Login failed.');
+          return;
+        }
+        window.DJJAuth.saveSession(resp.user, resp.token);
+        window.location.replace(safeNext);
+      });
+
+      btnSendTac.addEventListener('click', async () => {
+        const matric = document.getElementById('regMatric').value.trim().toUpperCase();
+        const access_code = document.getElementById('regCode').value.trim().toUpperCase();
+        const email = document.getElementById('regEmail').value.trim();
+        if (!matric || !access_code || !email) {
+          showMsg(regMsg, 'error', 'Please enter your Student Registration No., Lecturer Access Code, and Email first.');
+          return;
+        }
+        // Layer 1: Live Access Code verification via GET ?action=verify_code BEFORE sending TAC
+        showMsg(regMsg, 'info', 'Layer 1: Verifying Lecturer Access Code...');
+        const codeCheck = await window.DJJAuth.apiGet({ action: 'verify_code', code: access_code });
+        if (codeCheck && codeCheck.ok === false && codeCheck.error) {
+          showMsg(regMsg, 'error', codeCheck.error);
+          return;
+        }
+        // Layer 2: Send 6-digit Email TAC
+        showMsg(regMsg, 'info', 'Layer 2: Sending 6-digit TAC to ' + email + '...');
+        const resp = await window.DJJAuth.apiCall({ action: 'request_tac', email, matric, access_code });
+        if (!resp.ok) {
+          showMsg(regMsg, 'error', resp.error || 'Failed to send TAC.');
+          return;
+        }
+        document.getElementById('regStep2').style.display = 'block';
+        showMsg(regMsg, 'ok', resp.message || '6-digit TAC sent to your email.');
+        startCooldown(btnSendTac, '📧 Step 1: Send 6-Digit Email TAC', 60);
+      });
+
+      // Auto-uppercase Full Name, Matric No., Access Code; auto-correct Class (alphanumeric uppercase, no spaces)
+      ['regName', 'regMatric', 'regCode'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          const pos = el.selectionStart;
+          el.value = el.value.toUpperCase();
+          try { el.setSelectionRange(pos, pos); } catch (e) {}
+        });
+      });
+      const regClassEl = document.getElementById('regClass');
+      if (regClassEl) {
+        regClassEl.addEventListener('input', () => {
+          const cleaned = regClassEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (regClassEl.value !== cleaned) regClassEl.value = cleaned;
+        });
+      }
+
+      panelRegister.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cleanClass = document.getElementById('regClass').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        document.getElementById('regClass').value = cleanClass;
+        const payload = {
+          action: 'verify_register',
+          name: document.getElementById('regName').value.trim().toUpperCase(),
+          matric: document.getElementById('regMatric').value.trim().toUpperCase(),
+          student_class: cleanClass,
+          access_code: document.getElementById('regCode').value.trim().toUpperCase(),
+          email: document.getElementById('regEmail').value.trim(),
+          password: document.getElementById('regPass').value,
+          tac: document.getElementById('regTac').value.trim()
+        };
+        if (!/^\d{6}$/.test(payload.tac)) { showMsg(regMsg, 'error', 'Enter the 6-digit TAC from your email.'); return; }
+        if (payload.password.length < 6) { showMsg(regMsg, 'error', 'Password must be at least 6 characters.'); return; }
+        showMsg(regMsg, 'info', 'Layer 3: Verifying TAC and creating account...');
+        const resp = await window.DJJAuth.apiCall(payload);
+        if (!resp.ok) {
+          showMsg(regMsg, 'error', resp.error || 'TAC verification failed.');
+          return;
+        }
+        window.DJJAuth.saveSession(resp.user, resp.token);
+        window.location.replace(safeNext);
+      });
+
+      btnSendResetTac.addEventListener('click', async () => {
+        const email = document.getElementById('resetEmail').value.trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showMsg(resetMsg, 'error', 'Please enter a valid registered email address.');
+          return;
+        }
+        showMsg(resetMsg, 'info', 'Sending 6-digit Reset TAC to ' + email + '...');
+        const resp = await window.DJJAuth.apiCall({ action: 'request_reset_tac', email });
+        if (!resp.ok) { showMsg(resetMsg, 'error', resp.error || 'Failed to send Reset TAC.'); return; }
+        document.getElementById('resetStep2').style.display = 'block';
+        const baseMsg = resp.message || ('6-digit Reset TAC sent to ' + email + '.');
+        const hasSpamHint = /inbox|spam|junk/i.test(baseMsg);
+        showMsg(resetMsg, 'ok', hasSpamHint ? baseMsg : (baseMsg + ' Please check your registered email Inbox or Spam / Junk folder.'));
+        startCooldown(btnSendResetTac, '📧 Step 1: Send Reset TAC to Email', 60);
+      });
+
+      panelReset.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('resetEmail').value.trim();
+        const tac = document.getElementById('resetTac').value.trim();
+        const new_password = document.getElementById('resetNewPass').value;
+        if (!/^\d{6}$/.test(tac)) { showMsg(resetMsg, 'error', 'Enter the 6-digit Reset TAC sent to your registered email.'); return; }
+        if (new_password.length < 6) { showMsg(resetMsg, 'error', 'New password must be at least 6 characters.'); return; }
+        showMsg(resetMsg, 'info', 'Updating password...');
+        const resp = await window.DJJAuth.apiCall({ action: 'verify_reset_password', email, tac, new_password });
+        if (!resp.ok) { showMsg(resetMsg, 'error', resp.error || 'Password reset failed.'); return; }
+        document.getElementById('resetTac').value = '';
+        document.getElementById('resetNewPass').value = '';
+        document.getElementById('resetStep2').style.display = 'none';
+        showPanel('login');
+        loginIdInput.value = email;
+        showMsg(loginMsg, 'ok', resp.message || 'Password updated! Please log in with your new password.');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 4.0: Stability &amp; Performance Test | DJM50272 ILC (PMM)</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body data-page="topic4" data-topic="4">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-code">DJM50272 - Control Systems</span>
+          <span class="brand-sub">Politeknik Merlimau Melaka (JKM)</span>
+        </div>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="topic1.html" class="nav-link">Topic 1</a>
+        <a href="topic2.html" class="nav-link">Topic 2</a>
+        <a href="topic3.html" class="nav-link">Topic 3</a>
+        <a href="topic4.html" class="nav-link active">Topic 4</a>
+        <a href="glossary.html" class="nav-link">Glossary</a>
+        <a href="interactive_slides.html" class="nav-link">Live Slides</a>
+        <a href="my_achievements.html" class="nav-link">Achievements</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <span class="badge badge-info">Topic 4.0 | CLO1 (C4, PLO2) | 12.0 Hours SLT</span>
+      <h1 style="margin:0.4rem 0 0.5rem;">4.0 Stability and Performance Test</h1>
+      <p>Evaluate closed-loop stability and transient performance using the Routh-Hurwitz Stability Criterion, 2nd-Order Step Response metrics, Root Locus construction rules, and Bode Plots (Gain Margin &amp; Phase Margin).</p>
+    </section>
+
+    <!-- Section 4.1 -->
+    <section class="content-card trackable-section" id="t4-1" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>4.1 Routh-Hurwitz Criterion &amp; 2nd-Order Step Performance</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t4-s1"> Mark 4.1 Done</label>
+      </div>
+      <p>A linear time-invariant (LTI) control system is <strong>BIBO Stable</strong> if and only if all roots (poles) of its characteristic equation <code>1 + G(s)H(s) = 0</code> lie strictly in the <strong>Left-Half s-Plane (LHP)</strong>.</p>
+      <ul style="line-height:1.7;">
+        <li><strong>Routh-Hurwitz Stability Test:</strong> Arrange characteristic polynomial coefficients into the Routh Table. The number of sign changes in the first column equals the number of unstable poles in the Right-Half s-Plane (RHP). <strong>Zero sign changes = Stable system.</strong></li>
+        <li><strong>2nd-Order Performance Metrics:</strong> For <code>G(s) = wn^2 / (s^2 + 2*zeta*wn*s + wn^2)</code>:
+          <code>%OS = 100 * exp(-zeta*pi / sqrt(1 - zeta^2))</code>, <code>tp = pi / (wn*sqrt(1 - zeta^2))</code>, and <code>ts (2%) = 4 / (zeta*wn)</code>.</li>
+      </ul>
+
+      <!-- Interactive Lab 4.1: 2nd-Order Step Response Live Plotter -->
+      <div data-djm-lab="second-order" style="margin-top:1.15rem;"></div>
+
+      <!-- Interactive Lab 4.2: Routh-Hurwitz Stability Checker -->
+      <div data-djm-lab="routh-hurwitz" style="margin-top:1.15rem;"></div>
+    </section>
+
+    <!-- Section 4.2 -->
+    <section class="content-card trackable-section" id="t4-2" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>4.2 Root Locus Method</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t4-s2"> Mark 4.2 Done</label>
+      </div>
+      <p>The <strong>Root Locus</strong> plots the migration of all closed-loop poles in the complex s-plane as a positive gain <code>K</code> varies from <code>0</code> to <code>infinity</code>. Essential construction rules:</p>
+      <ol style="line-height:1.7;">
+        <li><strong>Number of Branches:</strong> Equals the number of open-loop poles <code>n</code> (assuming <code>n &gt;= m</code>).</li>
+        <li><strong>Start &amp; End Points:</strong> Branches begin at open-loop poles (<code>K = 0</code>) and terminate at open-loop zeros (<code>K = infinity</code>) or along asymptotes at infinity.</li>
+        <li><strong>Real-Axis Segments:</strong> A point on the real axis belongs to the root locus if the total number of real open-loop poles and zeros to its right is <strong>odd</strong>.</li>
+        <li><strong>Asymptotes:</strong> Angles <code>theta = (2q + 1)*180 deg / (n - m)</code> intersecting the real axis at centroid <code>sigma_a = [Sum(poles) - Sum(zeros)] / (n - m)</code>.</li>
+        <li><strong>Imaginary-Axis Crossing:</strong> Found using the Routh-Hurwitz table (row of zeros / auxiliary polynomial) to determine critical gain <code>K_crit</code> and oscillation frequency <code>w_osc</code>.</li>
+      </ol>
+    </section>
+
+    <!-- Section 4.3 -->
+    <section class="content-card trackable-section" id="t4-3" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>4.3 Bode Plot, Gain Margin &amp; Phase Margin</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t4-s3"> Mark 4.3 Done</label>
+      </div>
+      <p>A <strong>Bode Plot</strong> displays open-loop frequency response <code>G(jw)H(jw)</code> as two aligned semilog graphs against frequency <code>w</code> (rad/s): <strong>Magnitude in Decibels</strong> (<code>20*log10|G(jw)|</code>) and <strong>Phase Angle in Degrees</strong>.</p>
+      <ul style="line-height:1.7;">
+        <li><strong>Gain Margin (GM):</strong> Safety factor in dB measured at the <em>Phase Crossover Frequency</em> (where phase = <code>-180 deg</code>): <code>GM = 0 dB - |G(jw_pc)|_dB</code>.</li>
+        <li><strong>Phase Margin (PM):</strong> Extra phase lag tolerated before instability, measured at the <em>Gain Crossover Frequency</em> (where magnitude = <code>0 dB</code>): <code>PM = 180 deg + Phase(w_gc)</code>.</li>
+        <li><strong>Stability Condition:</strong> For a minimum-phase system, the closed-loop system is stable when <strong>GM &gt; 0 dB</strong> and <strong>PM &gt; 0 deg</strong> (typical engineering target: PM between 30 deg and 60 deg).</li>
+      </ul>
+
+      <figure style="margin:1rem 0;text-align:center;">
+        <svg viewBox="0 0 740 215" width="100%" style="max-width:720px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;" role="img" aria-label="Bode Plot showing Gain Margin and Phase Margin">
+          <text x="370" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#0B3B60">Figure 4.1: Bode Stability Margins (Gain Margin at -180 deg &amp; Phase Margin at 0 dB)</text>
+          <!-- Magnitude plot -->
+          <rect x="65" y="32" width="635" height="72" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+          <line x1="65" y1="68" x2="700" y2="68" stroke="#64748B" stroke-dasharray="4,4"/>
+          <text x="58" y="72" text-anchor="end" font-size="10" font-weight="bold" fill="#0F172A">0 dB</text>
+          <path d="M 75 45 L 280 45 L 440 68 L 680 100" fill="none" stroke="#0284C7" stroke-width="2.5"/>
+          <!-- Phase plot -->
+          <rect x="65" y="118" width="635" height="72" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+          <line x1="65" y1="168" x2="700" y2="168" stroke="#DC2626" stroke-dasharray="4,4"/>
+          <text x="58" y="172" text-anchor="end" font-size="10" font-weight="bold" fill="#DC2626">-180 deg</text>
+          <path d="M 75 128 C 260 130, 390 148, 540 168 S 640 184, 685 186" fill="none" stroke="#7C3AED" stroke-width="2.5"/>
+          <!-- Vertical crossover lines -->
+          <line x1="440" y1="32" x2="440" y2="190" stroke="#15803D" stroke-dasharray="3,3" stroke-width="1.5"/>
+          <line x1="540" y1="32" x2="540" y2="190" stroke="#D97706" stroke-dasharray="3,3" stroke-width="1.5"/>
+          <!-- PM bracket -->
+          <line x1="440" y1="152" x2="440" y2="168" stroke="#15803D" stroke-width="3.5"/>
+          <text x="432" y="163" text-anchor="end" font-size="11" font-weight="bold" fill="#15803D">PM &gt; 0</text>
+          <!-- GM bracket -->
+          <line x1="540" y1="68" x2="540" y2="82" stroke="#D97706" stroke-width="3.5"/>
+          <text x="548" y="79" text-anchor="start" font-size="11" font-weight="bold" fill="#B45309">GM &gt; 0 dB</text>
+          <text x="440" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803D">w_gc (Gain Crossover)</text>
+          <text x="560" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#B45309">w_pc (Phase Crossover)</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- Paper-Work Auto-Checker -->
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <div data-djm-checker="4"></div>
+    </section>
+
+    <!-- Topic 4 Quiz -->
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <div id="quiz-container-4"></div>
+    </section>
+
+    <!-- Sources & Citations -->
+    <section class="content-card card-sources">
+      <h2>Sources &amp; Citations (Topic 4.0)</h2>
+      <ul style="line-height:1.7;font-size:0.9rem;color:#334155;">
+        <li>Nise, N. S. (2020). <em>Control Systems Engineering</em> (8th Edition), Chapters 4, 6, 8 &amp; 10: Time Response, Stability, Root Locus, and Frequency Response (Bode). Wiley.</li>
+        <li>Dorf, R. C., &amp; Bishop, R. H. (2021). <em>Modern Control Systems</em> (14th Edition), Chapters 6, 7 &amp; 8. Pearson.</li>
+        <li>Golnaraghi, F., &amp; Kuo, B. C. (2017). <em>Automatic Control Systems</em> (10th Edition). McGraw Hill.</li>
+        <li>JPPKK Official Syllabus: <em>DJM50272 Control System</em> (Section 4.0, Effective Session I 2024/2025).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>Politeknik Merlimau Melaka | Jabatan Kejuruteraan Mekanikal (JKM)</div>
+      <div class="footer-code">PMM/DJM50272/V2026-E1</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/task-telemetry.js"></script>
+  <script src="assets/js/live-page-sync.js"></script>
+  <script src="assets/js/sims/control-labs.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof DJMQuiz !== 'undefined') {
+        DJMQuiz.init(4, [
+          {
+            question: 'According to the Routh-Hurwitz Criterion, when is a linear control system guaranteed to be stable?',
+            options: [
+              'When there are two sign changes in the first column',
+              'When all entries in the first column of the Routh Table have the same positive sign (zero sign changes)',
+              'When the last row equals zero',
+              'When the characteristic polynomial has missing terms'
+            ],
+            correct: 1,
+            explanation: 'Zero sign changes in the first column means zero roots in the Right-Half s-Plane, confirming stability.'
+          },
+          {
+            question: 'For a 2nd-order system with damping ratio zeta = 0.4, what type of step response occurs?',
+            options: ['Undamped', 'Underdamped (oscillatory with overshoot)', 'Critically damped', 'Overdamped'],
+            correct: 1,
+            explanation: 'Any damping ratio in the range 0 < zeta < 1 produces an underdamped response with decaying oscillation.'
+          },
+          {
+            question: 'In a Root Locus plot, where do the closed-loop pole branches start when gain K = 0?',
+            options: ['At the origin only', 'At the open-loop zeros', 'At the open-loop poles', 'At positive infinity'],
+            correct: 2,
+            explanation: 'Root locus branches always originate at open-loop poles (K = 0) and terminate at open-loop zeros (K -> infinity).'
+          },
+          {
+            question: 'On a Bode Plot, at which frequency is the Phase Margin (PM) measured?',
+            options: [
+              'At the Gain Crossover Frequency where magnitude crosses 0 dB',
+              'At the Phase Crossover Frequency where phase crosses -180 deg',
+              'At w = 0 rad/s',
+              'At the resonant peak frequency'
+            ],
+            correct: 0,
+            explanation: 'Phase Margin is measured at the Gain Crossover Frequency (0 dB): PM = 180 deg + Phase(w_gc).'
+          },
+          {
+            question: 'For s^3 + 3s^2 + 6s + K = 0, what is the maximum positive gain K_max for stability?',
+            options: ['K < 9', 'K < 18', 'K < 3', 'K < 6'],
+            correct: 1,
+            explanation: 'From the s^1 row of the Routh table, (3*6 - 1*K)/3 > 0 gives 18 - K > 0, so 0 < K < 18.'
+          }
+        ]);
+      }
+    });
+  </script>
+</body>
+</html>

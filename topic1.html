@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 1.0: Introduction to Control System | DJM50272 ILC (PMM)</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body data-page="topic1" data-topic="1">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-code">DJM50272 - Control Systems</span>
+          <span class="brand-sub">Politeknik Merlimau Melaka (JKM)</span>
+        </div>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="topic1.html" class="nav-link active">Topic 1</a>
+        <a href="topic2.html" class="nav-link">Topic 2</a>
+        <a href="topic3.html" class="nav-link">Topic 3</a>
+        <a href="topic4.html" class="nav-link">Topic 4</a>
+        <a href="glossary.html" class="nav-link">Glossary</a>
+        <a href="interactive_slides.html" class="nav-link">Live Slides</a>
+        <a href="my_achievements.html" class="nav-link">Achievements</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <span class="badge badge-info">Topic 1.0 | CLO1 (C4, PLO2) | 6.0 Hours SLT</span>
+      <h1 style="margin:0.4rem 0 0.5rem;">1.0 Introduction to Control System</h1>
+      <p>Master fundamental process control terminology, basic measurement-evaluation-control elements, open-loop versus closed-loop block diagrams, negative and positive feedback, and automatic control systems.</p>
+    </section>
+
+    <!-- Section 1.1 -->
+    <section class="content-card trackable-section" id="t1-1" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>1.1 General Terms Used in Process Control</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t1-s1"> Mark 1.1 Done</label>
+      </div>
+      <p>In mechanical and industrial process engineering, precise terminology is essential to describe how physical quantities are measured and regulated:</p>
+      <div class="table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr><th>Term</th><th>Symbol</th><th>Definition &amp; Mechanical Engineering Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Process</strong></td><td>G(s)</td><td>The physical plant or operation being controlled (e.g., boiler heating tank, CNC spindle, fluid mixing tank).</td></tr>
+            <tr><td><strong>Process Variable (PV) / Dynamic Variable</strong></td><td>c(t)</td><td>The actual measured physical output of the process that varies dynamically with time (e.g., water level in meters, temperature in deg C).</td></tr>
+            <tr><td><strong>Set Point (SP) / Reference Input</strong></td><td>r(t)</td><td>The desired target value chosen by the operator or control system (e.g., 75 deg C).</td></tr>
+            <tr><td><strong>Error Signal</strong></td><td>e(t)</td><td>Difference between Set Point and Measured Variable: <code>e(t) = r(t) - b(t)</code>. Drives corrective controller action.</td></tr>
+            <tr><td><strong>Interference / Disturbance</strong></td><td>d(t)</td><td>Unwanted external load change affecting the process (e.g., sudden cold water inflow into a heated tank).</td></tr>
+            <tr><td><strong>Controller</strong></td><td>Gc(s)</td><td>The decision-making element that receives error <code>e(t)</code> and computes the control command <code>u(t)</code>.</td></tr>
+            <tr><td><strong>Measurement Element (Sensor)</strong></td><td>H(s)</td><td>Device converting physical PV into an electrical or pneumatic signal (e.g., thermocouple, float level transmitter, tachometer).</td></tr>
+            <tr><td><strong>Regulation vs. Servo Control</strong></td><td>-</td><td><strong>Regulation</strong> keeps PV constant despite disturbances (fixed SP, e.g., cruise control on hills). <strong>Servo control</strong> forces PV to track a changing SP (e.g., robotic arm trajectory).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 1.2 -->
+    <section class="content-card trackable-section" id="t1-2" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>1.2 Basic Process Control System Elements</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t1-s2"> Mark 1.2 Done</label>
+      </div>
+      <p>Every industrial feedback loop (such as <strong>Tank Liquid Level Control</strong> or <strong>Heat Exchanger Temperature Control</strong>) consists of three core functional stages:</p>
+      <ol style="line-height:1.7;">
+        <li><strong>Measurement Element (Sensor / Transmitter):</strong> Continuously senses the process variable (e.g., float/ultrasonic level sensor or RTD temperature probe).</li>
+        <li><strong>Evaluation Element (Comparator &amp; Controller):</strong> Compares measured feedback against the set point to calculate error <code>e(t) = r(t) - c(t)</code> and determines corrective action.</li>
+        <li><strong>Control Element (Actuator / Final Control Element):</strong> Physically manipulates energy or mass entering the process (e.g., pneumatic control valve, electric heater relay, VFD pump).</li>
+      </ol>
+
+      <figure style="margin:1rem 0;text-align:center;">
+        <svg viewBox="0 0 760 220" width="100%" style="max-width:740px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;" role="img" aria-label="Tank Liquid Level Closed-Loop Process Control Schematic">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B3B60"/>
+            </marker>
+          </defs>
+          <text x="380" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#0B3B60">Figure 1.1: Basic Tank Level Process Control Loop (Measurement, Evaluation &amp; Control)</text>
+          <!-- Tank -->
+          <rect x="470" y="65" width="130" height="115" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.5" rx="4"/>
+          <rect x="472" y="110" width="126" height="68" fill="#38BDF8" opacity="0.55"/>
+          <text x="535" y="148" text-anchor="middle" font-size="12" font-weight="bold" fill="#0C4A6E">Process Tank</text>
+          <text x="535" y="164" text-anchor="middle" font-size="11" fill="#0C4A6E">(Liquid Level h)</text>
+          <!-- Inlet pipe & Valve -->
+          <line x1="350" y1="85" x2="470" y2="85" stroke="#0B3B60" stroke-width="3" marker-end="url(#arr1)"/>
+          <rect x="365" y="66" width="76" height="38" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="403" y="83" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400E">Control</text>
+          <text x="403" y="97" text-anchor="middle" font-size="10" fill="#92400E">Valve</text>
+          <!-- Outlet pipe -->
+          <line x1="600" y1="160" x2="690" y2="160" stroke="#0B3B60" stroke-width="3" marker-end="url(#arr1)"/>
+          <text x="648" y="150" text-anchor="middle" font-size="11" fill="#475569">Load Outflow</text>
+          <!-- Sensor -->
+          <rect x="615" y="72" width="110" height="44" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+          <text x="670" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">Level Sensor</text>
+          <text x="670" y="105" text-anchor="middle" font-size="10" fill="#166534">(Measurement)</text>
+          <line x1="600" y1="95" x2="615" y2="95" stroke="#15803D" stroke-width="2"/>
+          <!-- Feedback wire to Controller -->
+          <polyline points="670,116 670,200 185,200 185,112" fill="none" stroke="#15803D" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr1)"/>
+          <text x="430" y="194" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">Feedback Signal (Measured Level)</text>
+          <!-- Controller -->
+          <rect x="130" y="62" width="110" height="50" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="185" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E3A8A">Controller</text>
+          <text x="185" y="99" text-anchor="middle" font-size="10" fill="#1E3A8A">(Evaluation)</text>
+          <!-- Set Point -->
+          <line x1="30" y1="87" x2="130" y2="87" stroke="#0B3B60" stroke-width="2.5" marker-end="url(#arr1)"/>
+          <text x="78" y="78" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B3B60">Set Point r(t)</text>
+          <!-- Controller to Valve -->
+          <line x1="240" y1="87" x2="365" y2="87" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arr1)"/>
+          <text x="302" y="78" text-anchor="middle" font-size="10" font-weight="bold" fill="#1D4ED8">Control Signal</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- Section 1.3 -->
+    <section class="content-card trackable-section" id="t1-3" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2>1.3 Open-Loop vs. Closed-Loop Block Diagrams &amp; Automatic Control</h2>
+        <label class="section-done-label"><input type="checkbox" class="section-done-checkbox" data-section-id="t1-s3"> Mark 1.3 Done</label>
+      </div>
+      <p>Block diagrams represent signal flow mathematically. Compare the two fundamental architectures:</p>
+      <figure style="margin:1rem 0;text-align:center;">
+        <svg viewBox="0 0 760 240" width="100%" style="max-width:740px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;" role="img" aria-label="Open-Loop vs Closed-Loop Block Diagram Comparison">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+            </marker>
+          </defs>
+          <!-- Open Loop -->
+          <text x="20" y="26" font-size="13" font-weight="bold" fill="#B91C1C">A. Open-Loop Control System (No Feedback)</text>
+          <line x1="40" y1="55" x2="170" y2="55" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="100" y="47" text-anchor="middle" font-size="11" fill="#334155">Input R(s)</text>
+          <rect x="172" y="36" width="130" height="38" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+          <text x="237" y="59" text-anchor="middle" font-size="11" font-weight="bold" fill="#991B1B">Controller Gc(s)</text>
+          <line x1="302" y1="55" x2="400" y2="55" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="402" y="36" width="130" height="38" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="467" y="59" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400E">Process Gp(s)</text>
+          <line x1="532" y1="55" x2="680" y2="55" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="615" y="47" text-anchor="middle" font-size="11" fill="#334155">Output C(s)</text>
+
+          <!-- Closed Loop -->
+          <text x="20" y="114" font-size="13" font-weight="bold" fill="#0369A1">B. Closed-Loop Control System (Negative Feedback)</text>
+          <line x1="35" y1="145" x2="112" y2="145" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="72" y="137" text-anchor="middle" font-size="11" fill="#334155">R(s)</text>
+          <!-- Summing junction -->
+          <circle cx="128" cy="145" r="14" fill="#FFFFFF" stroke="#0B3B60" stroke-width="2"/>
+          <text x="118" y="141" font-size="12" font-weight="bold" fill="#0B3B60">+</text>
+          <text x="128" y="157" font-size="13" font-weight="bold" fill="#DC2626">-</text>
+          <line x1="142" y1="145" x2="215" y2="145" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="178" y="137" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B3B60">E(s)</text>
+          <rect x="217" y="126" width="125" height="38" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="279" y="149" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E3A8A">Controller Gc(s)</text>
+          <line x1="342" y1="145" x2="415" y2="145" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="417" y="126" width="125" height="38" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <text x="479" y="149" text-anchor="middle" font-size="11" font-weight="bold" fill="#0C4A6E">Process Gp(s)</text>
+          <line x1="542" y1="145" x2="680" y2="145" stroke="#0F172A" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="635" y="137" text-anchor="middle" font-size="11" fill="#334155">C(s)</text>
+          <!-- Feedback branch -->
+          <circle cx="595" cy="145" r="3.5" fill="#0F172A"/>
+          <polyline points="595,145 595,210 442,210" fill="none" stroke="#15803D" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="315" y="191" width="125" height="36" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+          <text x="377" y="213" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">Sensor H(s)</text>
+          <polyline points="315,210 128,210 128,161" fill="none" stroke="#15803D" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="220" y="203" text-anchor="middle" font-size="11" fill="#166534">Feedback B(s)</text>
+        </svg>
+      </figure>
+
+      <ul style="line-height:1.7;">
+        <li><strong>Negative Feedback (<code>-</code> at summing junction):</strong> Subtracts measured output from set point (<code>E(s) = R(s) - B(s)</code>), stabilizing the system and rejecting disturbances.</li>
+        <li><strong>Positive Feedback (<code>+</code> at summing junction):</strong> Adds output back to input (<code>E(s) = R(s) + B(s)</code>), amplifying error and usually causing instability (used intentionally only in oscillators).</li>
+        <li><strong>Automatic Control System Advantages:</strong> Higher accuracy, consistent quality, disturbance rejection, safer operation in hazardous environments. <strong>Disadvantages:</strong> Higher initial cost, sensor/tuning complexity, risk of instability if poorly tuned.</li>
+      </ul>
+
+      <!-- Interactive Simulation Lab 1 -->
+      <div data-djm-lab="loop-disturbance" style="margin-top:1.25rem;"></div>
+    </section>
+
+    <!-- Paper-Work Auto-Checker -->
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <div data-djm-checker="1"></div>
+    </section>
+
+    <!-- Topic 1 Quiz -->
+    <section class="content-card" style="margin-bottom:1.25rem;">
+      <div id="quiz-container-1"></div>
+    </section>
+
+    <!-- Sources & Citations -->
+    <section class="content-card card-sources">
+      <h2>Sources &amp; Citations (Topic 1.0)</h2>
+      <ul style="line-height:1.7;font-size:0.9rem;color:#334155;">
+        <li>Nise, N. S. (2020). <em>Control Systems Engineering</em> (8th Edition), Chapter 1: Introduction. Wiley.</li>
+        <li>Dorf, R. C., &amp; Bishop, R. H. (2021). <em>Modern Control Systems</em> (14th Edition), Chapter 1. Pearson.</li>
+        <li>Bolton, W. (2019). <em>Mechatronics</em> (7th Edition), Chapter 1: Control Systems. Pearson.</li>
+        <li>JPPKK Official Syllabus: <em>DJM50272 Control System</em> (Section 1.0, Effective Session I 2024/2025).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>Politeknik Merlimau Melaka | Jabatan Kejuruteraan Mekanikal (JKM)</div>
+      <div class="footer-code">PMM/DJM50272/V2026-E1</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/task-telemetry.js"></script>
+  <script src="assets/js/live-page-sync.js"></script>
+  <script src="assets/js/sims/control-labs.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof DJMQuiz !== 'undefined') {
+        DJMQuiz.init(1, [
+          {
+            question: 'Which statement best distinguishes a Closed-Loop system from an Open-Loop system?',
+            options: [
+              'Closed-loop systems never require a power supply',
+              'Closed-loop systems measure the output and feed it back to reduce error',
+              'Open-loop systems automatically reject external disturbances',
+              'Open-loop systems always include a summing junction and sensor'
+            ],
+            correct: 1,
+            explanation: 'Closed-loop systems use feedback sensors to compare actual output against set point and correct deviations.'
+          },
+          {
+            question: 'In a unity negative feedback loop with Set Point r(t) = 80 deg C and Process Variable c(t) = 74 deg C, what is the error e(t)?',
+            options: ['154 deg C', '6 deg C', '-6 deg C', '0 deg C'],
+            correct: 1,
+            explanation: 'With unity negative feedback, e(t) = r(t) - c(t) = 80 - 74 = +6 deg C.'
+          },
+          {
+            question: 'Which of the following is an example of an Open-Loop control system?',
+            options: [
+              'Thermostatically controlled air conditioner',
+              'Tank level control with float sensor and valve',
+              'Bread toaster operating purely on a fixed mechanical timer',
+              'Automotive cruise control maintaining constant speed uphill'
+            ],
+            correct: 2,
+            explanation: 'A timer-based toaster does not measure toast darkness, so output has no feedback effect on input.'
+          },
+          {
+            question: 'What is the role of the Measurement Element in a tank level control system?',
+            options: [
+              'To open or close the inlet pipe directly',
+              'To sense the actual liquid level and send a feedback signal to the controller',
+              'To introduce external load disturbances',
+              'To replace the set point input'
+            ],
+            correct: 1,
+            explanation: 'The measurement element (sensor/transmitter) detects the current process variable for comparison.'
+          },
+          {
+            question: 'Why is negative feedback preferred over positive feedback in automatic process regulation?',
+            options: [
+              'Negative feedback amplifies error signals until saturation',
+              'Negative feedback reduces error and stabilizes the output against disturbances',
+              'Positive feedback eliminates the need for actuators',
+              'Negative feedback removes all system lag'
+            ],
+            correct: 1,
+            explanation: 'Negative feedback opposes deviations from the set point, improving stability and disturbance rejection.'
+          }
+        ]);
+      }
+    });
+  </script>
+</body>
+</html>

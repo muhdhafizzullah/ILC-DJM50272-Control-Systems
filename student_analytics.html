@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Progress &amp; Class Analytics | DJM50272 - Control Systems ILC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+    .filter-bar {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-top: 4px solid var(--color-gold);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.2rem 0;
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 0.3rem; min-width: 170px; flex: 1; }
+    .filter-group label { font-size: 0.82rem; font-weight: 700; color: var(--color-navy); text-transform: uppercase; letter-spacing: 0.3px; }
+    .filter-group select, .filter-group input {
+      padding: 0.55rem 0.75rem; font-size: 0.94rem; font-weight: 600;
+      border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); background: #FFFFFF; color: var(--color-navy);
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.1rem 0 1.35rem; }
+    .kpi-card {
+      background: #FFFFFF; border: 1px solid var(--color-border); border-top: 4px solid var(--color-blue);
+      border-radius: var(--radius-md); padding: 1.05rem 1.15rem; box-shadow: var(--shadow-sm);
+    }
+    .kpi-card.gold { border-top-color: var(--color-gold); }
+    .kpi-card.navy { border-top-color: var(--color-navy); }
+    .kpi-card.green { border-top-color: #15803D; }
+    .kpi-label { font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 1.9rem; font-weight: 800; color: var(--color-navy); margin: 0.2rem 0 0.1rem; line-height: 1.15; }
+    .kpi-sub { font-size: 0.8rem; color: var(--color-text-muted); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.15rem; margin-bottom: 1.35rem; }
+    .chart-card {
+      background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem; box-shadow: var(--shadow-sm);
+    }
+    .chart-card h3 { margin: 0 0 0.85rem; font-size: 1.04rem; color: var(--color-navy); border-bottom: 2px solid var(--color-light); padding-bottom: 0.45rem; }
+    .bar-row { display: grid; grid-template-columns: 115px 1fr 78px; gap: 0.6rem; align-items: center; margin-bottom: 0.6rem; font-size: 0.86rem; }
+    .bar-track { height: 14px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1E69AA, #14304E); transition: width 0.35s ease; }
+    .bar-fill.green { background: linear-gradient(90deg, #22C55E, #15803D); }
+    .bar-fill.gold { background: linear-gradient(90deg, #F59E0B, #D97706); }
+    .bar-fill.red { background: linear-gradient(90deg, #EF4444, #B91C1C); }
+    .bar-fill.gray { background: #94A3B8; }
+
+    .dash-section {
+      background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      padding: 1.2rem 1.3rem; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);
+    }
+    .dash-section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      margin-bottom: 0.85rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--color-light);
+    }
+    .dash-section-head h3 { margin: 0; font-size: 1.1rem; color: var(--color-navy); }
+    .dash-btn { background: var(--color-blue); color: #FFFFFF; border: none; padding: 0.52rem 0.95rem; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; font-size: 0.86rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .dash-btn:hover { background: var(--color-blue-dark); color: #FFFFFF; }
+    .dash-btn-gold { background: var(--color-gold); color: var(--color-navy); }
+    .dash-btn-gold:hover { background: #F0BC4D; color: var(--color-navy); }
+    .dash-btn-sm { padding: 0.32rem 0.6rem; font-size: 0.78rem; }
+
+    .cell-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+    .cell-done { background: #DCFCE7; color: #166534; }
+    .cell-mid { background: #FEF3C7; color: #92400E; }
+    .cell-none { background: #F1F5F9; color: #64748B; }
+    .cell-flag { background: #FEE2E2; color: #991B1B; }
+
+    .detail-modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(11, 27, 45, 0.68);
+      z-index: 2000; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .detail-modal-overlay.open { display: flex; }
+    .detail-modal-box {
+      background: #FFFFFF; width: 100%; max-width: 820px; border-radius: var(--radius-md);
+      border-top: 5px solid var(--color-gold); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      padding: 1.25rem 1.4rem; max-height: 90vh; overflow-y: auto;
+    }
+    .detail-modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin-bottom: 0.85rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--color-light);
+    }
+    .detail-modal-close { background: transparent; border: none; font-size: 1.6rem; line-height: 1; color: #475569; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand">
+        <span class="header-title">DJM50272 - Control Systems</span>
+        <span class="header-subtitle">Student Progress &amp; Class Analytics • Politeknik Merlimau Melaka</span>
+      </a>
+      <div class="header-right">
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="Course navigation">
+      <div class="nav-container">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="topic1.html">Topic 1</a></li>
+          <li><a href="topic2.html">Topic 2</a></li>
+          <li><a href="topic3.html">Topic 3</a></li>
+          <li><a href="topic4.html">Topic 4</a></li>
+          <li></li>
+          <li></li>
+          <li><a href="glossary.html">Glossary</a></li>
+          <li><a href="interactive_slides.html">📡 Live Slides</a></li>
+          <li><a href="lecturer_dashboard.html">📊 Staff Dashboard</a></li>
+          <li><a href="student_analytics.html" class="active" aria-current="page">📈 Student Analytics</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section class="topic-hero">
+      <span class="topic-kicker">Lecturer Analytics Console • Organized by Class &amp; Registration No.</span>
+      <h2>📈 Student Progress Matrix &amp; Class Achievement Analytics</h2>
+      <p>Filter registered students by class (e.g. <strong>DKM4C</strong>), sorted automatically by <strong>Matric / Registration No.</strong> Inspect every student's topic completion, best quiz scores, active self-study progress, and authorship integrity at a glance.</p>
+    </section>
+
+    <!-- FILTER & CONTROLS BAR -->
+    <section class="filter-bar" aria-label="Class and sorting filters">
+      <div class="filter-group" style="max-width:230px;">
+        <label for="selClass">Filter by Class</label>
+        <select id="selClass">
+          <option value="ALL">All Classes</option>
+        </select>
+      </div>
+      <div class="filter-group" style="max-width:220px;">
+        <label for="selSort">Sort Order</label>
+        <select id="selSort">
+          <option value="matric_asc" selected>Matric No. (A &rarr; Z)</option>
+          <option value="matric_desc">Matric No. (Z &rarr; A)</option>
+          <option value="progress_desc">Overall Progress (High &rarr; Low)</option>
+          <option value="progress_asc">Overall Progress (Low &rarr; High)</option>
+          <option value="quiz_desc">Avg Quiz Score (High &rarr; Low)</option>
+          <option value="name_asc">Student Name (A &rarr; Z)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="inpFilterSearch">Search Student</label>
+        <input type="search" id="inpFilterSearch" placeholder="Search matric no. or student name...">
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="dash-btn" id="btnReloadAnalytics">🔄 Refresh</button>
+        <button type="button" class="dash-btn dash-btn-gold" id="btnExportClassCsv">📥 Export Class CSV</button>
+      </div>
+    </section>
+
+    <!-- TOP 4 CLASS KPI CARDS -->
+    <section class="kpi-grid" aria-label="Class performance summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Students in Selected Class</div>
+        <div class="kpi-value" id="kpiClassTotal">0</div>
+        <div class="kpi-sub" id="kpiClassActiveSub">0 active • 0 not started</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Average Topic Progress</div>
+        <div class="kpi-value" id="kpiAvgProgress">0%</div>
+        <div class="kpi-sub">Mean self-study progress across Topics 1-5</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Average Best Quiz Score</div>
+        <div class="kpi-value" id="kpiAvgQuiz">0%</div>
+        <div class="kpi-sub" id="kpiQuizSub">Across students who attempted quizzes</div>
+      </div>
+      <div class="kpi-card navy">
+        <div class="kpi-label">Total Logged Activities</div>
+        <div class="kpi-value" id="kpiTotalLogs">0</div>
+        <div class="kpi-sub" id="kpiIntegritySub">0 integrity flags</div>
+      </div>
+    </section>
+
+    <!-- VISUAL CLASS ANALYTICS CHARTS -->
+    <section class="charts-grid" aria-label="Class achievement charts">
+      <div class="chart-card">
+        <h3>📊 Average Self-Study Progress &amp; Quiz by Topic</h3>
+        <div id="topicChartContainer">Loading topic analytics...</div>
+      </div>
+      <div class="chart-card">
+        <h3>🎯 Student Mastery Distribution (Selected Class)</h3>
+        <div id="distChartContainer">Loading distribution...</div>
+      </div>
+    </section>
+
+    <!-- ORGANIZED PER-STUDENT PROGRESS MATRIX -->
+    <section class="dash-section" aria-label="Student progress matrix">
+      <div class="dash-section-head">
+        <h3 id="matrixHeading">🎓 Student Progress Matrix (Sorted by Registration No.)</h3>
+        <a href="lecturer_dashboard.html#sec-records" class="dash-btn" style="background:#334155;">📋 View Raw Activity Log</a>
+      </div>
+      <div class="table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Matric No.</th>
+              <th>Student Name</th>
+              <th>Class</th>
+              <th>Topic 1</th>
+              <th>Topic 2</th>
+              <th>Topic 3</th>
+              <th>Topic 4</th>
+                            <th>Overall</th>
+              <th>Avg Quiz</th>
+              <th>Last Login</th>
+              <th>Integrity</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="matrixTbody">
+            <tr><td colspan="13">Loading student &amp; progress data from Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- INDIVIDUAL STUDENT ACTIVITY TIMELINE MODAL -->
+  <div id="studentDetailModal" class="detail-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sdmTitle">
+    <div class="detail-modal-box">
+      <div class="detail-modal-head">
+        <div>
+          <h3 id="sdmTitle" style="margin:0;color:var(--color-navy);">Student Activity Timeline</h3>
+          <div id="sdmSubtitle" style="font-size:0.86rem;color:#475569;margin-top:2px;"></div>
+        </div>
+        <button type="button" class="detail-modal-close" id="btnCloseSdm" aria-label="Close detail">&times;</button>
+      </div>
+      <div id="sdmSummaryPills" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;"></div>
+      <div class="table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr><th>Timestamp</th><th>Topic</th><th>Progress / Activity</th><th>Score &amp; Telemetry Detail</th></tr>
+          </thead>
+          <tbody id="sdmTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>Politeknik Merlimau Melaka • Mechanical Engineering Department (JKM)</div>
+      <div class="footer-code">PMM/DJM50272/JMHZ/V2027-E1</div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sess = window.DJJAuth ? window.DJJAuth.loadSession() : null;
+      if (!sess || !window.DJJAuth.hasStaffAccess(sess.user)) return;
+      const token = sess.token;
+
+      let rawStudents = [];
+      let rawRecords = [];
+      let enrichedRows = [];
+
+      function escHtml(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function parseTopicNum(topicStr) {
+        const m = String(topicStr || '').match(/(\d)/);
+        return m ? Number(m[1]) : 0;
+      }
+
+      function parseSelfStudyPct(rec) {
+        const pStr = String(rec.progress || rec.activity || '');
+        const sStr = String(rec.score || '');
+        const m1 = pStr.match(/(\d{1,3})\s*%/);
+        if (m1) return Math.min(100, Number(m1[1]));
+        const m2 = sStr.match(/[(](\d{1,3})\s*%[)]/);
+        if (m2) return Math.min(100, Number(m2[1]));
+        return 0;
+      }
+
+      function parseQuizScore(rec) {
+        const pStr = String(rec.progress || rec.activity || '').toLowerCase();
+        const sStr = String(rec.score || '');
+        if (!pStr.includes('quiz')) return null;
+        const m = sStr.match(/(\d+)\s*\/\s*(\d+)/);
+        if (!m) return null;
+        const got = Number(m[1]), tot = Number(m[2]);
+        if (!tot) return null;
+        return { got, tot, pct: Math.round((got / tot) * 100), label: `${got}/${tot}` };
+      }
+
+      function buildStudentSummaries() {
+        // Group records by matric (uppercase) or email (lowercase)
+        const byMatric = {};
+        const byEmail = {};
+        rawRecords.forEach(r => {
+          const mat = String(r.matric || '').trim().toUpperCase();
+          const em = String(r.email || '').trim().toLowerCase();
+          if (mat && mat !== '-') {
+            if (!byMatric[mat]) byMatric[mat] = [];
+            byMatric[mat].push(r);
+          }
+          if (em && em !== '-') {
+            if (!byEmail[em]) byEmail[em] = [];
+            byEmail[em].push(r);
+          }
+        });
+
+        enrichedRows = rawStudents.map(s => {
+          const mat = String(s.matric || '').trim().toUpperCase();
+          const em = String(s.email || '').trim().toLowerCase();
+          const cls = String(s.student_class || '-').trim().toUpperCase();
+          const recs = (byMatric[mat] && byMatric[mat].length) ? byMatric[mat] : (byEmail[em] || []);
+
+          const topics = {};
+          for (let t = 1; t <= 5; t++) topics[t] = { pct: 0, bestQuiz: null, count: 0 };
+
+          let aiFlags = 0;
+          let mixedFlags = 0;
+          let humanOk = 0;
+
+          recs.forEach(r => {
+            const tNum = parseTopicNum(r.topic);
+            if (tNum >= 1 && tNum <= 5) {
+              topics[tNum].count++;
+              const pct = parseSelfStudyPct(r);
+              if (pct > topics[tNum].pct) topics[tNum].pct = pct;
+              const q = parseQuizScore(r);
+              if (q && (!topics[tNum].bestQuiz || q.pct > topics[tNum].bestQuiz.pct)) {
+                topics[tNum].bestQuiz = q;
+              }
+            }
+            const sc = String(r.score || '');
+            if (sc.includes('HIGH PASTE') || sc.includes('POSSIBLE AI')) aiFlags++;
+            else if (sc.includes('MIXED') || sc.includes('PARTIAL PASTE')) mixedFlags++;
+            else if (sc.includes('HUMAN-TYPED')) humanOk++;
+          });
+
+          const overallPct = Math.round((topics[1].pct + topics[2].pct + topics[3].pct + topics[4].pct + topics[5].pct) / 5);
+          const quizScores = [1, 2, 3, 4, 5].map(t => topics[t].bestQuiz).filter(Boolean);
+          const avgQuizPct = quizScores.length
+            ? Math.round(quizScores.reduce((acc, q) => acc + q.pct, 0) / quizScores.length)
+            : null;
+
+          return {
+            matric: mat || '-',
+            name: String(s.name || '-').trim().toUpperCase(),
+            email: em,
+            student_class: cls,
+            last_login: s.last_login || '',
+            topics,
+            overallPct,
+            avgQuizPct,
+            logCount: recs.length,
+            aiFlags,
+            mixedFlags,
+            humanOk,
+            records: recs
+          };
+        });
+      }
+
+      function populateClassDropdown() {
+        const sel = document.getElementById('selClass');
+        const prev = sel.value || 'ALL';
+        const classes = Array.from(new Set(rawStudents.map(s => String(s.student_class || '').trim().toUpperCase()).filter(c => c && c !== '-' && c !== 'JKM' && c !== 'JKM PMM'))).sort();
+        sel.innerHTML = '<option value="ALL">All Classes (' + rawStudents.length + ' students)</option>' +
+          classes.map(c => {
+            const cnt = rawStudents.filter(s => String(s.student_class || '').trim().toUpperCase() === c).length;
+            return `<option value="${escHtml(c)}">${escHtml(c)} (${cnt} students)</option>`;
+          }).join('');
+        if (prev && (prev === 'ALL' || classes.includes(prev))) sel.value = prev;
+      }
+
+      function getFilteredRows() {
+        const cls = document.getElementById('selClass').value;
+        const sort = document.getElementById('selSort').value;
+        const q = document.getElementById('inpFilterSearch').value.trim().toLowerCase();
+
+        let list = enrichedRows.filter(r => {
+          if (cls !== 'ALL' && r.student_class !== cls) return false;
+          if (q && !r.matric.toLowerCase().includes(q) && !r.name.toLowerCase().includes(q) && !r.email.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (sort === 'matric_desc') return b.matric.localeCompare(a.matric, undefined, { numeric: true, sensitivity: 'base' });
+          if (sort === 'progress_desc') return b.overallPct - a.overallPct || a.matric.localeCompare(b.matric, undefined, { numeric: true });
+          if (sort === 'progress_asc') return a.overallPct - b.overallPct || a.matric.localeCompare(b.matric, undefined, { numeric: true });
+          if (sort === 'quiz_desc') return (b.avgQuizPct ?? -1) - (a.avgQuizPct ?? -1) || a.matric.localeCompare(b.matric, undefined, { numeric: true });
+          if (sort === 'name_asc') return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+          return a.matric.localeCompare(b.matric, undefined, { numeric: true, sensitivity: 'base' });
+        });
+        return list;
+      }
+
+      function renderTopicCell(tObj) {
+        if (!tObj || (tObj.pct === 0 && !tObj.bestQuiz && tObj.count === 0)) {
+          return '<span class="cell-pill cell-none">-</span>';
+        }
+        const cls = (tObj.pct >= 80 || (tObj.bestQuiz && tObj.bestQuiz.pct >= 80))
+          ? 'cell-done'
+          : 'cell-mid';
+        const parts = [];
+        if (tObj.pct > 0) parts.push(`${tObj.pct}%`);
+        if (tObj.bestQuiz) parts.push(`Q:${tObj.bestQuiz.label}`);
+        if (!parts.length) parts.push(`${tObj.count} act`);
+        return `<span class="cell-pill ${cls}">${parts.join(' • ')}</span>`;
+      }
+
+      function renderIntegrityCell(r) {
+        if (r.aiFlags > 0) return `<span class="cell-pill cell-flag">🚨 ${r.aiFlags} Flag</span>`;
+        if (r.mixedFlags > 0) return `<span class="cell-pill cell-mid">⚠️ ${r.mixedFlags} Mixed</span>`;
+        if (r.humanOk > 0) return `<span class="cell-pill cell-done">✅ ${r.humanOk} Typed</span>`;
+        return '<span class="cell-pill cell-none">-</span>';
+      }
+
+      function renderCharts(rows) {
+        const n = rows.length || 1;
+        // Chart A: Topic average self-study & quiz
+        const tHtml = [1, 2, 3, 4, 5].map(t => {
+          const avgProg = Math.round(rows.reduce((acc, r) => acc + r.topics[t].pct, 0) / n);
+          const qList = rows.map(r => r.topics[t].bestQuiz).filter(Boolean);
+          const avgQ = qList.length ? Math.round(qList.reduce((a, q) => a + q.pct, 0) / qList.length) : null;
+          const rightTxt = avgQ !== null ? `${avgProg}% | Q:${avgQ}%` : `${avgProg}%`;
+          return `<div class="bar-row">
+            <strong>Topic ${t}.0</strong>
+            <div class="bar-track"><div class="bar-fill ${avgProg >= 75 ? 'green' : ''}" style="width:${avgProg}%;"></div></div>
+            <span style="text-align:right;font-weight:700;color:var(--color-navy);font-size:0.8rem;">${rightTxt}</span>
+          </div>`;
+        }).join('');
+        document.getElementById('topicChartContainer').innerHTML = tHtml;
+
+        // Chart B: Mastery Distribution
+        const high = rows.filter(r => r.overallPct >= 80).length;
+        const mid = rows.filter(r => r.overallPct >= 40 && r.overallPct < 80).length;
+        const low = rows.filter(r => r.overallPct > 0 && r.overallPct < 40).length;
+        const none = rows.filter(r => r.overallPct === 0 && r.logCount === 0).length;
+        const activeOnly = rows.filter(r => r.overallPct === 0 && r.logCount > 0).length;
+
+        const bands = [
+          { label: '80% - 100%', count: high, cls: 'green' },
+          { label: '40% - 79%', count: mid, cls: '' },
+          { label: '1% - 39%', count: low + activeOnly, cls: 'gold' },
+          { label: 'Not Started', count: none, cls: 'gray' }
+        ];
+        document.getElementById('distChartContainer').innerHTML = bands.map(b => {
+          const pct = rows.length ? Math.round((b.count / rows.length) * 100) : 0;
+          return `<div class="bar-row">
+            <strong>${b.label}</strong>
+            <div class="bar-track"><div class="bar-fill ${b.cls}" style="width:${pct}%;"></div></div>
+            <span style="text-align:right;font-weight:700;color:var(--color-navy);font-size:0.8rem;">${b.count} (${pct}%)</span>
+          </div>`;
+        }).join('');
+      }
+
+      function formatLastLogin(val) {
+        if (!val) return '-';
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        return d.toLocaleString('en-MY', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function openStudentModal(matric) {
+        const s = enrichedRows.find(r => r.matric === matric);
+        if (!s) return;
+        document.getElementById('sdmTitle').textContent = `${s.name} (${s.matric})`;
+        document.getElementById('sdmSubtitle').textContent = `Class: ${s.student_class} • Email: ${s.email} • Last Login: ${formatLastLogin(s.last_login)}`;
+        document.getElementById('sdmSummaryPills').innerHTML = `
+          <span class="cell-pill cell-done">Overall Progress: ${s.overallPct}%</span>
+          <span class="cell-pill cell-mid">Avg Quiz: ${s.avgQuizPct !== null ? s.avgQuizPct + '%' : 'N/A'}</span>
+          <span class="cell-pill cell-none">Total Logs: ${s.logCount}</span>
+          ${renderIntegrityCell(s)}
+        `;
+        const tbody = document.getElementById('sdmTbody');
+        if (!s.records.length) {
+          tbody.innerHTML = '<tr><td colspan="4">No recorded activities for this student yet.</td></tr>';
+        } else {
+          tbody.innerHTML = s.records.map(r => {
+            const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : '-';
+            const prog = r.progress || r.activity || '-';
+            const det = r.detail ? `<div style="font-size:0.78rem;color:#475569;margin-top:2px;">${escHtml(r.detail)}</div>` : '';
+            return `<tr>
+              <td>${escHtml(ts)}</td>
+              <td>${escHtml(r.topic || '-')}</td>
+              <td>${escHtml(prog)}</td>
+              <td><strong>${escHtml(r.score || '-')}</strong>${det}</td>
+            </tr>`;
+          }).join('');
+        }
+        document.getElementById('studentDetailModal').classList.add('open');
+      }
+
+      function renderAll() {
+        const rows = getFilteredRows();
+        const clsLabel = document.getElementById('selClass').value;
+        document.getElementById('matrixHeading').textContent =
+          clsLabel === 'ALL'
+            ? `🎓 Student Progress Matrix: All Classes (${rows.length} students)`
+            : `🎓 Student Progress Matrix: Class ${clsLabel} (${rows.length} students)`;
+
+        // KPIs
+        const activeCount = rows.filter(r => r.logCount > 0).length;
+        const notStartedCount = rows.length - activeCount;
+        document.getElementById('kpiClassTotal').textContent = String(rows.length);
+        document.getElementById('kpiClassActiveSub').textContent = `${activeCount} active • ${notStartedCount} not started`;
+
+        const avgProg = rows.length ? Math.round(rows.reduce((a, r) => a + r.overallPct, 0) / rows.length) : 0;
+        document.getElementById('kpiAvgProgress').textContent = `${avgProg}%`;
+
+        const withQuiz = rows.filter(r => r.avgQuizPct !== null);
+        const avgQ = withQuiz.length ? Math.round(withQuiz.reduce((a, r) => a + r.avgQuizPct, 0) / withQuiz.length) : 0;
+        document.getElementById('kpiAvgQuiz').textContent = withQuiz.length ? `${avgQ}%` : 'N/A';
+        document.getElementById('kpiQuizSub').textContent = `${withQuiz.length} of ${rows.length} students attempted quizzes`;
+
+        const totalLogs = rows.reduce((a, r) => a + r.logCount, 0);
+        const totalFlags = rows.reduce((a, r) => a + r.aiFlags + r.mixedFlags, 0);
+        document.getElementById('kpiTotalLogs').textContent = String(totalLogs);
+        document.getElementById('kpiIntegritySub').textContent = totalFlags > 0 ? `⚠️ ${totalFlags} paste/AI flag(s) to review` : '✅ 0 integrity flags';
+
+        renderCharts(rows);
+
+        const tbody = document.getElementById('matrixTbody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="13">No registered students match the selected class/filter.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((r, idx) => `<tr>
+          <td>${idx + 1}</td>
+          <td><code><strong>${escHtml(r.matric)}</strong></code></td>
+          <td><strong>${escHtml(r.name)}</strong></td>
+          <td>${escHtml(r.student_class)}</td>
+          <td>${renderTopicCell(r.topics[1])}</td>
+          <td>${renderTopicCell(r.topics[2])}</td>
+          <td>${renderTopicCell(r.topics[3])}</td>
+          <td>${renderTopicCell(r.topics[4])}</td>
+          <td>${renderTopicCell(r.topics[5])}</td>
+          <td><strong>${r.overallPct}%</strong></td>
+          <td><strong>${r.avgQuizPct !== null ? r.avgQuizPct + '%' : '-'}</strong></td>
+          <td style="font-size:0.78rem;white-space:nowrap;">${escHtml(formatLastLogin(r.last_login))}</td>
+          <td>${renderIntegrityCell(r)}</td>
+          <td><button type="button" class="dash-btn dash-btn-sm" data-detail="${escHtml(r.matric)}">🔍 Detail (${r.logCount})</button></td>
+        </tr>`).join('');
+
+        tbody.querySelectorAll('[data-detail]').forEach(btn => {
+          btn.addEventListener('click', () => openStudentModal(btn.getAttribute('data-detail')));
+        });
+      }
+
+      async function loadAnalytics() {
+        document.getElementById('matrixTbody').innerHTML = '<tr><td colspan="13">Loading live class &amp; student data...</td></tr>';
+        const [uResp, rResp] = await Promise.all([
+          window.DJJAuth.apiCall({ action: 'admin_list_users', token }),
+          window.DJJAuth.apiCall({ action: 'admin_list_records', token })
+        ]);
+        rawStudents = (uResp && uResp.ok && Array.isArray(uResp.users))
+          ? uResp.users.filter(u => String(u.role || '').trim().toLowerCase() === 'student')
+          : [];
+        rawRecords = (rResp && rResp.ok && Array.isArray(rResp.records)) ? rResp.records : [];
+        buildStudentSummaries();
+        populateClassDropdown();
+        renderAll();
+      }
+
+      // Wire events
+      document.getElementById('selClass').addEventListener('change', renderAll);
+      document.getElementById('selSort').addEventListener('change', renderAll);
+      document.getElementById('inpFilterSearch').addEventListener('input', renderAll);
+      document.getElementById('btnReloadAnalytics').addEventListener('click', loadAnalytics);
+
+      document.getElementById('btnCloseSdm').addEventListener('click', () => {
+        document.getElementById('studentDetailModal').classList.remove('open');
+      });
+      document.getElementById('studentDetailModal').addEventListener('click', (e) => {
+        if (e.target.id === 'studentDetailModal') e.target.classList.remove('open');
+      });
+
+      document.getElementById('btnExportClassCsv').addEventListener('click', () => {
+        const rows = getFilteredRows();
+        const cls = document.getElementById('selClass').value;
+        const headers = ['No', 'Matric No', 'Student Name', 'Class', 'T1 (%)', 'T1 Quiz', 'T2 (%)', 'T2 Quiz', 'T3 (%)', 'T3 Quiz', 'T4 (%)', 'T4 Quiz', 'T5 (%)', 'T5 Quiz', 'Overall (%)', 'Avg Quiz (%)', 'Last Login', 'Total Logs', 'Integrity Flags'];
+        const csvRows = rows.map((r, i) => [
+          i + 1, r.matric, r.name, r.student_class,
+          r.topics[1].pct, r.topics[1].bestQuiz ? r.topics[1].bestQuiz.label : '',
+          r.topics[2].pct, r.topics[2].bestQuiz ? r.topics[2].bestQuiz.label : '',
+          r.topics[3].pct, r.topics[3].bestQuiz ? r.topics[3].bestQuiz.label : '',
+          r.topics[4].pct, r.topics[4].bestQuiz ? r.topics[4].bestQuiz.label : '',
+          r.topics[5].pct, r.topics[5].bestQuiz ? r.topics[5].bestQuiz.label : '',
+          r.overallPct, r.avgQuizPct !== null ? r.avgQuizPct : '', r.last_login || '', r.logCount, r.aiFlags + r.mixedFlags
+        ]);
+        const escCsv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+        const lines = [headers.map(escCsv).join(',')].concat(csvRows.map(rr => rr.map(escCsv).join(',')));
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `DJM50272_Class_Analytics_${cls}.csv`;
+        a.click();
+      });
+
+      loadAnalytics();
+    });
+  </script>
+</body>
+</html>

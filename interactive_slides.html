@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Live Classroom Slide Viewer • DJM50272 - Control Systems</title>
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0F172A;
+      --panel-bg: #1E293B;
+      --navy: #14304E;
+      --blue: #1E69AA;
+      --gold: #E1AB37;
+      --text-light: #F8FAFC;
+      --accent-blue: #38BDF8;
+      --live-green: #22C55E;
+      --laser-red: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Adaptive Control Toolbar (4" phone -> 48" 4K TV) */
+    .viewer-toolbar {
+      background: var(--panel-bg);
+      border-bottom: 2px solid var(--gold);
+      padding: clamp(5px, 0.8vw, 14px) clamp(8px, 1.2vw, 24px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 0.6vw, 12px);
+      z-index: 120;
+      flex-shrink: 0;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.5vw, 10px);
+      flex-wrap: wrap;
+    }
+    .select-topic {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid #475569;
+      padding: clamp(5px, 0.5vw, 10px) clamp(7px, 0.8vw, 14px);
+      border-radius: 6px;
+      font-size: clamp(0.76rem, 0.9vw, 1.1rem);
+      cursor: pointer;
+      max-width: 240px;
+    }
+    .tool-btn {
+      background: #334155;
+      color: #FFFFFF;
+      border: 1px solid #475569;
+      padding: clamp(5px, 0.5vw, 10px) clamp(8px, 0.8vw, 16px);
+      border-radius: 6px;
+      font-size: clamp(0.76rem, 0.9vw, 1.1rem);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s ease;
+      user-select: none;
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 32px;
+    }
+    .tool-btn:hover { background: #475569; }
+    .tool-btn.active {
+      background: var(--accent-blue);
+      color: #0F172A;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .tool-btn.btn-live {
+      background: #166534;
+      border-color: #22C55E;
+      color: #FFFFFF;
+    }
+    .tool-btn.btn-live.broadcasting {
+      background: #DC2626;
+      border-color: #F87171;
+      animation: pulseLive 2s infinite;
+    }
+    .tool-btn.btn-student {
+      background: var(--blue);
+      border-color: #60A5FA;
+    }
+    @keyframes pulseLive {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .color-picker {
+      width: clamp(26px, 2vw, 36px);
+      height: clamp(26px, 2vw, 36px);
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      cursor: pointer;
+      padding: 0;
+      background: none;
+    }
+    .page-indicator {
+      font-size: clamp(0.78rem, 0.95vw, 1.15rem);
+      font-weight: 700;
+      color: #E2E8F0;
+      min-width: 78px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .jump-input {
+      width: 48px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 4px;
+      text-align: center;
+      font-size: clamp(0.76rem, 0.9vw, 1.05rem);
+    }
+    .zoom-badge {
+      min-width: 54px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile Collapsible Tools Drawer Toggle */
+    .mobile-more-btn { display: none; }
+
+    /* Live Status & Focus Banner */
+    .live-banner {
+      display: none;
+      background: var(--navy);
+      border-bottom: 1px solid #334155;
+      padding: 5px 12px;
+      font-size: clamp(0.75rem, 0.85vw, 1rem);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 110;
+    }
+    .live-banner.show { display: flex; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #DCFCE7;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--live-green);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .live-dot.offline { background: #F59E0B; }
+    .focus-chip {
+      background: rgba(225, 171, 55, 0.18);
+      border: 1px solid var(--gold);
+      color: #FEF3C7;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.82em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .focus-chip a { color: #38BDF8; font-weight: 700; text-decoration: underline; }
+
+    /* Presentation Stage (fills 100% remaining viewport height on 4" -> 48") */
+    .presentation-container {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      max-width: 100vw;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background-color: #020617;
+      padding: clamp(2px, 0.6vw, 12px);
+      touch-action: none;
+      user-select: none;
+    }
+    .canvas-wrapper {
+      position: relative;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.85);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #000000;
+      transform-origin: 0 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    #slide-img,
+    #slide-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    #slide-canvas { display: none; }
+    .canvas-wrapper.vector-mode #slide-canvas { display: block; }
+    .canvas-wrapper.vector-mode #slide-img { display: none; }
+    #drawing-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      z-index: 20;
+    }
+    #drawing-canvas.panning { cursor: grabbing; }
+
+    /* Realtime Lecturer Cursor Overlay (visible on student devices in normal/pen mode) */
+    #lecturer-cursor {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      z-index: 998;
+      transform: translate(-2px, -2px);
+      transition: left 0.035s linear, top 0.035s linear;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
+    }
+    #lecturer-cursor .cursor-tag {
+      display: inline-block;
+      margin-left: 14px;
+      margin-top: -4px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FACC15;
+      border: 1px solid #E1AB37;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* Virtual Laser Pointer Dot (scales cleanly with slide) */
+    #laser-pointer {
+      position: absolute;
+      width: clamp(14px, 1.5vw, 28px);
+      height: clamp(14px, 1.5vw, 28px);
+      background: radial-gradient(circle, #FF2E2E 35%, rgba(255, 46, 46, 0.85) 60%, rgba(255, 46, 46, 0) 100%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 18px 6px rgba(255, 46, 46, 0.95);
+      display: none;
+      z-index: 999;
+      transition: left 0.03s linear, top 0.03s linear;
+    }
+
+    /* Floating Mini Controls in Immersive Fullscreen (works on iOS + 4" phones + 48" TVs) */
+    .floating-fs-bar {
+      display: none;
+      position: fixed;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(225, 171, 55, 0.65);
+      border-radius: 999px;
+      padding: 5px 10px;
+      gap: 6px;
+      align-items: center;
+      z-index: 1500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    body.immersive-fs .viewer-toolbar { display: none; }
+    body.immersive-fs .presentation-container { padding: 0; }
+    body.immersive-fs .floating-fs-bar { display: flex; }
+
+    /* Subtle Zoom Hint Toast */
+    .zoom-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #FFE4A3;
+      border: 1px solid rgba(225, 171, 55, 0.6);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 1600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .zoom-toast.show { opacity: 1; }
+
+    /* Live Classroom Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--panel-bg);
+      border: 1px solid #475569;
+      border-top: 4px solid var(--gold);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px;
+      color: #F8FAFC;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .modal-card h3 { font-size: 1.05rem; margin-bottom: 8px; color: #FFE4A3; }
+    .modal-card p { font-size: 0.86rem; color: #CBD5E1; margin-bottom: 12px; line-height: 1.45; }
+    .form-field { margin-bottom: 10px; }
+    .form-field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #E2E8F0; }
+    .form-field input, .form-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 0.9rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .role-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .role-tab { flex: 1; justify-content: center; padding: 8px; }
+    .hidden { display: none !important; }
+
+    /* Compact Phone Layout (4" - 6.5" screens: 320px to 680px) */
+    @media (max-width: 680px) {
+      .viewer-toolbar {
+        padding: 5px 7px;
+        gap: 5px;
+      }
+      .mobile-more-btn { display: inline-flex; }
+      .tools-collapsible {
+        display: none;
+        width: 100%;
+        padding-top: 5px;
+        border-top: 1px solid #334155;
+        justify-content: space-between;
+      }
+      .tools-collapsible.open { display: flex; }
+      .select-topic { max-width: 165px; }
+      .jump-input { width: 42px; }
+      .page-indicator { min-width: 62px; font-size: 0.78rem; }
+      .hide-xs { display: none; }
+    }
+
+    /* Ultra-compact landscape phones (height <= 450px, e.g. 4"-6" rotated) */
+    @media (max-height: 450px) {
+      .viewer-toolbar { padding: 3px 8px; }
+      .tool-btn { padding: 3px 8px; min-height: 26px; font-size: 0.74rem; }
+      .live-banner { padding: 2px 8px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Controls -->
+  <header class="viewer-toolbar" id="viewerToolbar">
+    <!-- Primary Row: Always visible even on 4" phone -->
+    <div class="toolbar-group">
+      <a href="index.html" class="tool-btn" id="homeLink" title="Back to DJM50272 Notes">🏠<span class="hide-xs"> Notes</span></a>
+      <button id="prevBtn" class="tool-btn" type="button" aria-label="Previous slide">◀</button>
+      <span id="pageIndicator" class="page-indicator">1 / 80</span>
+      <button id="nextBtn" class="tool-btn" type="button" aria-label="Next slide">▶</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="zoomOutBtn" class="tool-btn" type="button" title="Zoom Out (-)" aria-label="Zoom out">➖</button>
+      <button id="zoomResetBtn" class="tool-btn zoom-badge" type="button" title="Reset Zoom (0)">100%</button>
+      <button id="zoomInBtn" class="tool-btn" type="button" title="Zoom In (+)" aria-label="Zoom in">➕</button>
+      <button id="liveBtn" class="tool-btn btn-live" type="button" title="Start or Join Live Classroom Sync">📡<span class="hide-xs"> Live</span></button>
+      <button id="fullscreenBtn" class="tool-btn" type="button" title="Full Screen / Immersive View (F)" aria-label="Toggle full screen">⛶</button>
+      <button id="mobileMoreBtn" class="tool-btn mobile-more-btn" type="button" aria-expanded="false" aria-controls="toolsDrawer">☰ Tools</button>
+    </div>
+
+    <!-- Secondary Tools: Inline on tablet/PC/48" TV, collapsible drawer on 4"-6" phones -->
+    <div class="toolbar-group tools-collapsible" id="toolsDrawer">
+      <select id="topicSelect" class="select-topic" aria-label="Select topic">
+        <option value="topic1" data-total="30" data-pdf="Materials/01-slide/DJM50272_Topic1_Intro_Control_System.pdf">Topic 1: Introduction to Control System</option>
+        <option value="topic2" data-total="45" data-pdf="Materials/01-slide/DJM50272_Topic2_Controller_Principle.pdf">Topic 2: Controller Principle (Lag, ON/OFF, PID)</option>
+        <option value="topic3" data-total="40" data-pdf="Materials/01-slide/DJM50272_Topic3_Transfer_Function.pdf">Topic 3: Transfer Function (Laplace, Block, SFG)</option>
+        <option value="topic4" data-total="40" data-pdf="Materials/01-slide/DJM50272_Topic4_Stability_Performance.pdf">Topic 4: Stability &amp; Performance (Routh, Root Locus, Bode)</option>
+      </select>
+      <input type="number" id="jumpInput" class="jump-input" min="1" max="80" value="1" title="Jump to slide number" aria-label="Jump to slide number">
+      <button id="laserBtn" class="tool-btn" type="button" title="Laser Pointer (Shortcut: L)">🔴 Laser</button>
+      <button id="penBtn" class="tool-btn" type="button" title="Freehand Pen (Shortcut: P)">✏️ Pen</button>
+      <input type="color" id="penColor" class="color-picker" value="#EF4444" title="Choose Pen Color" aria-label="Pen color">
+      <button id="clearPenBtn" class="tool-btn" type="button" title="Clear Annotations">🗑️ Clear</button>
+      <button id="focusBtn" class="tool-btn hidden" type="button" title="Push Page / Content Focus to students">📌 Push Note</button>
+    </div>
+  </header>
+
+  <!-- Live Sync Banner -->
+  <div id="liveBanner" class="live-banner" role="status" aria-live="polite">
+    <div class="toolbar-group">
+      <span class="live-pill">
+        <span id="liveDot" class="live-dot"></span>
+        <span id="liveStatusText">Disconnected</span>
+      </span>
+      <span id="focusChip" class="focus-chip hidden"></span>
+    </div>
+    <div class="toolbar-group">
+      <button id="copyJoinLinkBtn" class="tool-btn hidden" type="button">🔗 Copy Link</button>
+      <button id="followToggleBtn" class="tool-btn btn-student hidden" type="button">🔒 Following</button>
+      <button id="leaveLiveBtn" class="tool-btn" type="button">✖</button>
+    </div>
+  </div>
+
+  <!-- Presentation Stage -->
+  <main class="presentation-container" id="presentationContainer">
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="slide-canvas" aria-label="High-resolution vector slide display"></canvas>
+      <img id="slide-img" src="slides_img/topic1/Slide1.JPG" alt="Slide Display" />
+      <canvas id="drawing-canvas"></canvas>
+      <div id="lecturer-cursor" aria-hidden="true">
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <path d="M2 1.5L17.5 11.2L10.3 12.6L7.2 19.8L2 1.5Z" fill="#FACC15" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span class="cursor-tag">Lecturer</span>
+      </div>
+      <div id="laser-pointer"></div>
+    </div>
+  </main>
+
+  <!-- Floating Mini Bar in Fullscreen / Immersive Mode -->
+  <div class="floating-fs-bar" id="floatingFsBar" aria-label="Fullscreen quick controls">
+    <button id="fsPrevBtn" class="tool-btn" type="button" aria-label="Previous slide">◀</button>
+    <span id="fsPageIndicator" class="page-indicator" style="min-width:56px;">1/80</span>
+    <button id="fsNextBtn" class="tool-btn" type="button" aria-label="Next slide">▶</button>
+    <button id="fsZoomOutBtn" class="tool-btn" type="button" aria-label="Zoom out">➖</button>
+    <button id="fsZoomResetBtn" class="tool-btn zoom-badge" type="button">100%</button>
+    <button id="fsZoomInBtn" class="tool-btn" type="button" aria-label="Zoom in">➕</button>
+    <button id="fsExitBtn" class="tool-btn" type="button" title="Exit Fullscreen">✖ Exit</button>
+  </div>
+
+  <div id="zoomToast" class="zoom-toast" aria-live="polite">100%</div>
+
+  <!-- Live Classroom Setup Modal -->
+  <div id="liveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="liveModalTitle">
+    <div class="modal-card">
+      <h3 id="liveModalTitle">📡 Live Classroom Sync (DJM50272)</h3>
+      <p>Sync slide changes, laser pointer, pen annotations, and notes focus in real time across devices on GitHub Pages.</p>
+
+      <div class="role-tabs">
+        <button type="button" id="tabStudent" class="tool-btn role-tab active">👀 Student (Follow)</button>
+        <button type="button" id="tabLecturer" class="tool-btn role-tab">🎓 Lecturer (Broadcast)</button>
+      </div>
+
+      <div class="form-field">
+        <label for="roomCodeInput">Classroom Room Code (e.g. DJM50272 or DKM3A)</label>
+        <input type="text" id="roomCodeInput" value="DJM50272" autocomplete="off">
+      </div>
+
+      <div class="form-field hidden" id="pinField">
+        <p id="lecturerAuthHint" style="font-size:0.84rem;color:#FFE4A3;margin:0;">🔒 Lecturer Broadcast is strictly restricted to logged-in <strong>Admin / Staff</strong> accounts.</p>
+      </div>
+
+      <div id="modalError" style="color:#FCA5A5;font-size:0.84rem;margin-bottom:8px;"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelModalBtn" class="tool-btn">Cancel</button>
+        <button type="button" id="confirmLiveBtn" class="tool-btn btn-live">Join Live Class</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lecturer Push Page / Content Focus Modal -->
+  <div id="focusModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="focusModalTitle">
+    <div class="modal-card">
+      <h3 id="focusModalTitle">📌 Push Page / Content Focus to Students</h3>
+      <p>Tell all connected students which notes page or section to look at right now.</p>
+      <div class="form-field">
+        <label for="focusPageSelect">Target Notes Page</label>
+        <select id="focusPageSelect">
+          <option value="topic1.html">Topic 1: Introduction to Control System</option>
+          <option value="topic2.html">Topic 2: Controller Principle</option>
+          <option value="topic3.html">Topic 3: Transfer Function</option>
+          <option value="topic4.html">Topic 4: Stability and Performance Test</option>
+          <option value="glossary.html">Course Glossary</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="focusNoteInput">Short Instruction (e.g. "Open 3.1.2 switch & try Predict the Output")</label>
+        <input type="text" id="focusNoteInput" placeholder="e.g. Check 4.1.5 Pass by Pointer example">
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="clearFocusBtn" class="tool-btn">Clear Focus</button>
+        <button type="button" id="cancelFocusBtn" class="tool-btn">Cancel</button>
+        <button type="button" id="sendFocusBtn" class="tool-btn btn-live">Send to Students</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GH_PAGES_BASE = 'https://muhdhafizzullah.github.io/ILC-DJM50272-Computer-Programming/';
+    const IS_SRCDOC = window.location.protocol === 'about:' || window.location.href.startsWith('about:srcdoc');
+    const ASSET_BASE = window.SLIDES_BASE_URL || (IS_SRCDOC ? GH_PAGES_BASE : '');
+
+    // DOM Elements
+    const stage = document.getElementById('presentationContainer');
+    const wrapper = document.getElementById('canvasWrapper');
+    const slideCanvas = document.getElementById('slide-canvas');
+    const slideCtx = slideCanvas.getContext('2d');
+    const slideImg = document.getElementById('slide-img');
+    const drawCanvas = document.getElementById('drawing-canvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const laser = document.getElementById('laser-pointer');
+    const lecturerCursor = document.getElementById('lecturer-cursor');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const fsPageIndicator = document.getElementById('fsPageIndicator');
+    const topicSelect = document.getElementById('topicSelect');
+    const jumpInput = document.getElementById('jumpInput');
+    const homeLink = document.getElementById('homeLink');
+    const zoomToast = document.getElementById('zoomToast');
+
+    if (ASSET_BASE) {
+      homeLink.href = ASSET_BASE + 'index.html';
+      homeLink.target = '_blank';
+    }
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fsPrevBtn = document.getElementById('fsPrevBtn');
+    const fsNextBtn = document.getElementById('fsNextBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const fsZoomInBtn = document.getElementById('fsZoomInBtn');
+    const fsZoomOutBtn = document.getElementById('fsZoomOutBtn');
+    const fsZoomResetBtn = document.getElementById('fsZoomResetBtn');
+    const laserBtn = document.getElementById('laserBtn');
+    const penBtn = document.getElementById('penBtn');
+    const penColorInput = document.getElementById('penColor');
+    const clearPenBtn = document.getElementById('clearPenBtn');
+    const focusBtn = document.getElementById('focusBtn');
+    const liveBtn = document.getElementById('liveBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fsExitBtn = document.getElementById('fsExitBtn');
+    const mobileMoreBtn = document.getElementById('mobileMoreBtn');
+    const toolsDrawer = document.getElementById('toolsDrawer');
+
+    // Live UI
+    const liveBanner = document.getElementById('liveBanner');
+    const liveDot = document.getElementById('liveDot');
+    const liveStatusText = document.getElementById('liveStatusText');
+    const focusChip = document.getElementById('focusChip');
+    const copyJoinLinkBtn = document.getElementById('copyJoinLinkBtn');
+    const followToggleBtn = document.getElementById('followToggleBtn');
+    const leaveLiveBtn = document.getElementById('leaveLiveBtn');
+
+    // Modals
+    const liveModal = document.getElementById('liveModal');
+    const tabStudent = document.getElementById('tabStudent');
+    const tabLecturer = document.getElementById('tabLecturer');
+    const roomCodeInput = document.getElementById('roomCodeInput');
+    const pinField = document.getElementById('pinField');
+    const modalError = document.getElementById('modalError');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const confirmLiveBtn = document.getElementById('confirmLiveBtn');
+
+    const focusModal = document.getElementById('focusModal');
+    const focusPageSelect = document.getElementById('focusPageSelect');
+    const focusNoteInput = document.getElementById('focusNoteInput');
+    const clearFocusBtn = document.getElementById('clearFocusBtn');
+    const cancelFocusBtn = document.getElementById('cancelFocusBtn');
+    const sendFocusBtn = document.getElementById('sendFocusBtn');
+
+    // Slide & Tool State (Role-gated Lecturer Broadcast, zero plaintext PIN)
+    const MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
+    function isAuthenticatedLecturer() {
+      return !!(window.DJJAuth && window.DJJAuth.hasStaffAccess(window.DJJ_AUTH_USER));
+    }
+    let currentTopic = 'topic1';
+    let totalSlides = 80;
+    let currentSlide = 1;
+    let currentMode = 'normal'; // 'normal' | 'laser' | 'pen'
+    let isDrawing = false;
+    let lastDrawPt = null;
+    let penColor = '#EF4444';
+
+    // Responsive 4"-48" Base Sizing + Zoom & Pan State
+    const MIN_ZOOM = 1.0;
+    const MAX_ZOOM = 5.0;
+    let baseW = 960;
+    let baseH = 540;
+    let zoomScale = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStart = null;
+    let swipeStart = null;
+    let pinchState = null;
+    let lastTapTime = 0;
+    let toastTimer = null;
+
+    // Live Sync State
+    let mqttClient = null;
+    let liveRole = null;
+    let roomCode = 'DJM50272';
+    let followLecturer = true;
+    let latestLecturerState = null;
+    let selectedModalRole = 'student';
+    let lastLaserSent = 0;
+    let lastCursorSent = 0;
+    let cursorHideTimer = null;
+    let laserHideTimer = null;
+    let strokeHistory = [];
+    let pendingRemoteStrokes = null;
+    let studentPeers = new Map();
+    const myClientId = 'djj_' + Math.random().toString(36).slice(2, 10);
+
+    function topicPrefix() {
+      return `pmm/djm50272/live/${roomCode.toUpperCase()}`;
+    }
+
+    // Vector PDF.js Engine (renders razor-sharp up to 8K on 48" TVs & 500% zoom)
+    const pdfDocCache = {};
+    let activePdfRenderTask = null;
+    let vectorRenderTimer = null;
+    let pdfAspect = 16 / 9;
+    let usingVectorPdf = false;
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function getCurrentPdfUrl() {
+      const opt = Array.from(topicSelect.options).find(o => o.value === currentTopic);
+      const pdfFile = opt ? opt.getAttribute('data-pdf') : null;
+      return pdfFile ? `${ASSET_BASE}${pdfFile}` : null;
+    }
+
+    async function renderVectorSlide() {
+      if (typeof pdfjsLib === 'undefined') return false;
+      const pdfUrl = getCurrentPdfUrl();
+      if (!pdfUrl) return false;
+
+      try {
+        if (!pdfDocCache[currentTopic]) {
+          pdfDocCache[currentTopic] = pdfjsLib.getDocument({ url: pdfUrl }).promise;
+        }
+        const pdf = await pdfDocCache[currentTopic];
+        if (currentSlide > pdf.numPages) return false;
+
+        const page = await pdf.getPage(currentSlide);
+        const vp1 = page.getViewport({ scale: 1 });
+        pdfAspect = vp1.width / vp1.height;
+
+        // Compute target pixel width up to 8K (7680px) on desktop/48" TV, 4K (3840px) on phones/tablets
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const maxPx = window.innerWidth >= 1024 ? 7680 : 3840;
+        const desiredW = Math.min(maxPx, Math.max(1920, Math.round(baseW * dpr * Math.min(zoomScale, 4))));
+        const renderScale = desiredW / vp1.width;
+        const viewport = page.getViewport({ scale: renderScale });
+
+        if (activePdfRenderTask) {
+          try { activePdfRenderTask.cancel(); } catch (e) {}
+          activePdfRenderTask = null;
+        }
+
+        // Render to an offscreen canvas first to avoid any flicker during zoom/slide flip
+        const off = document.createElement('canvas');
+        off.width = Math.floor(viewport.width);
+        off.height = Math.floor(viewport.height);
+        const offCtx = off.getContext('2d', { alpha: false });
+
+        activePdfRenderTask = page.render({ canvasContext: offCtx, viewport });
+        await activePdfRenderTask.promise;
+        activePdfRenderTask = null;
+
+        slideCanvas.width = off.width;
+        slideCanvas.height = off.height;
+        slideCtx.drawImage(off, 0, 0);
+        usingVectorPdf = true;
+        wrapper.classList.add('vector-mode');
+        return true;
+      } catch (err) {
+        if (err && err.name === 'RenderingCancelledException') return true;
+        usingVectorPdf = false;
+        wrapper.classList.remove('vector-mode');
+        return false;
+      }
+    }
+
+    function scheduleVectorRender(delayMs = 140) {
+      if (typeof pdfjsLib === 'undefined') return;
+      if (vectorRenderTimer) clearTimeout(vectorRenderTimer);
+      vectorRenderTimer = setTimeout(() => {
+        renderVectorSlide();
+      }, delayMs);
+    }
+
+    // ==================== 4" TO 48" DYNAMIC ASPECT-FIT SIZING ====================
+    function fitSlideToStage() {
+      const stageRect = stage.getBoundingClientRect();
+      const pad = document.body.classList.contains('immersive-fs') ? 0 : 8;
+      const availW = Math.max(100, stageRect.width - pad * 2);
+      const availH = Math.max(100, stageRect.height - pad * 2);
+      const aspect = usingVectorPdf
+        ? pdfAspect
+        : ((slideImg.naturalWidth && slideImg.naturalHeight)
+            ? slideImg.naturalWidth / slideImg.naturalHeight
+            : 16 / 9);
+
+      if (availW / availH > aspect) {
+        baseH = Math.floor(availH);
+        baseW = Math.floor(baseH * aspect);
+      } else {
+        baseW = Math.floor(availW);
+        baseH = Math.floor(baseW / aspect);
+      }
+
+      wrapper.style.width = `${baseW}px`;
+      wrapper.style.height = `${baseH}px`;
+
+      // Resize drawing canvas to match base slide resolution (preserving crispness up to 4K)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(baseW * dpr);
+      const targetH = Math.round(baseH * dpr);
+      if (drawCanvas.width !== targetW || drawCanvas.height !== targetH) {
+        drawCanvas.width = targetW;
+        drawCanvas.height = targetH;
+        redrawAllStrokes();
+      }
+
+      clampPan();
+      applyTransform();
+      scheduleVectorRender(160);
+    }
+
+    function clampPan() {
+      if (zoomScale <= 1.001) {
+        zoomScale = 1.0;
+        panX = 0;
+        panY = 0;
+        return;
+      }
+      const scaledW = baseW * zoomScale;
+      const scaledH = baseH * zoomScale;
+      const minX = baseW - scaledW;
+      const minY = baseH - scaledH;
+      panX = Math.min(0, Math.max(minX, panX));
+      panY = Math.min(0, Math.max(minY, panY));
+    }
+
+    function applyTransform() {
+      if (zoomScale <= 1.001) {
+        wrapper.style.transform = 'none';
+      } else {
+        wrapper.style.transform = `translate(${Math.round(panX)}px, ${Math.round(panY)}px) scale(${zoomScale})`;
+      }
+      const pct = `${Math.round(zoomScale * 100)}%`;
+      zoomResetBtn.textContent = pct;
+      fsZoomResetBtn.textContent = pct;
+      drawCanvas.style.cursor =
+        currentMode === 'laser' ? 'none' :
+        currentMode === 'pen' ? 'crosshair' :
+        zoomScale > 1.01 ? (isPanning ? 'grabbing' : 'grab') : 'default';
+    }
+
+    function showZoomToast() {
+      zoomToast.textContent = `Zoom ${Math.round(zoomScale * 100)}%`;
+      zoomToast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => zoomToast.classList.remove('show'), 900);
+    }
+
+    /**
+     * Zoom anchored at a specific screen point (clientX, clientY) so students
+     * can zoom directly into any line of code or diagram on the slide.
+     */
+    function zoomAtPoint(newScale, clientX, clientY) {
+      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newScale));
+      const rect = wrapper.getBoundingClientRect();
+      // Point in unscaled wrapper coordinates
+      const localX = (clientX - rect.left) / zoomScale;
+      const localY = (clientY - rect.top) / zoomScale;
+
+      // Wrapper's un-transformed top-left inside stage
+      const originX = rect.left - panX;
+      const originY = rect.top - panY;
+
+      zoomScale = clamped;
+      panX = clientX - originX - localX * zoomScale;
+      panY = clientY - originY - localY * zoomScale;
+
+      clampPan();
+      applyTransform();
+      showZoomToast();
+      scheduleVectorRender(140);
+    }
+
+    function zoomCenter(factor) {
+      const rect = wrapper.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      zoomAtPoint(zoomScale * factor, cx, cy);
+    }
+
+    function resetZoom() {
+      zoomScale = 1.0;
+      panX = 0;
+      panY = 0;
+      applyTransform();
+      showZoomToast();
+    }
+
+    slideImg.addEventListener('load', fitSlideToStage);
+    window.addEventListener('resize', fitSlideToStage);
+    window.addEventListener('orientationchange', () => setTimeout(fitSlideToStage, 150));
+
+    // ==================== SLIDE NAVIGATION ====================
+    function setTopicByValue(topicVal) {
+      const opt = Array.from(topicSelect.options).find(o => o.value === topicVal);
+      if (!opt) return;
+      topicSelect.value = topicVal;
+      currentTopic = topicVal;
+      totalSlides = parseInt(opt.getAttribute('data-total'), 10) || 80;
+      jumpInput.max = totalSlides;
+    }
+
+    function positionOverlay(el, nx, ny) {
+      if (!el) return;
+      el.style.left = `${Math.max(0, Math.min(1, Number(nx) || 0)) * 100}%`;
+      el.style.top = `${Math.max(0, Math.min(1, Number(ny) || 0)) * 100}%`;
+    }
+
+    function drawSegment(seg) {
+      if (!seg) return;
+      if (drawCanvas.width <= 0 || drawCanvas.height <= 0) {
+        fitSlideToStage();
+      }
+      if (drawCanvas.width <= 0 || drawCanvas.height <= 0) return;
+      drawCtx.strokeStyle = seg.color || '#EF4444';
+      drawCtx.lineWidth = Math.max(3, drawCanvas.width * 0.004);
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      drawCtx.beginPath();
+      drawCtx.moveTo(seg.x1 * drawCanvas.width, seg.y1 * drawCanvas.height);
+      drawCtx.lineTo(seg.x2 * drawCanvas.width, seg.y2 * drawCanvas.height);
+      drawCtx.stroke();
+    }
+
+    function redrawAllStrokes() {
+      if (drawCanvas.width <= 0 || drawCanvas.height <= 0) return;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      for (let i = 0; i < strokeHistory.length; i++) {
+        drawSegment(strokeHistory[i]);
+      }
+    }
+
+    function updateSlide(num, fromRemote = false) {
+      if (num < 1) num = 1;
+      if (num > totalSlides) num = totalSlides;
+      currentSlide = num;
+      // Instant fallback JPG (for Topics 1-5), upgraded immediately to 8K-sharp Vector PDF when available
+      if (currentTopic !== 'topic6') {
+        slideImg.src = `${ASSET_BASE}slides_img/${currentTopic}/Slide${currentSlide}.JPG`;
+      }
+      pageIndicator.textContent = `${currentSlide} / ${totalSlides}`;
+      fsPageIndicator.textContent = `${currentSlide}/${totalSlides}`;
+      jumpInput.value = currentSlide;
+      clearDrawings(true);
+      if (pendingRemoteStrokes && pendingRemoteStrokes.topic === currentTopic && pendingRemoteStrokes.slide === currentSlide) {
+        strokeHistory = pendingRemoteStrokes.strokes.slice();
+        redrawAllStrokes();
+      }
+      resetZoom();
+      renderVectorSlide();
+
+      if (!fromRemote && liveRole === 'lecturer') {
+        publishState();
+        publishStrokesSnapshot();
+      }
+      updateLiveStatusLabel();
+    }
+
+    function clearDrawings(localOnly = false) {
+      strokeHistory = [];
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      if (!localOnly && liveRole === 'lecturer' && mqttClient && mqttClient.connected) {
+        mqttClient.publish(`${topicPrefix()}/clear`, JSON.stringify({ ts: Date.now() }));
+        publishStrokesSnapshot();
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      laserBtn.classList.toggle('active', mode === 'laser');
+      penBtn.classList.toggle('active', mode === 'pen');
+      if (mode === 'laser') {
+        laser.style.display = 'block';
+        sendCursor(false, 0, 0, 'laser');
+      } else {
+        laser.style.display = 'none';
+        sendLaser(false, 0, 0);
+      }
+      applyTransform();
+    }
+
+    // ==================== MQTT LIVE SYNC ====================
+    function publishState(extraFocus) {
+      if (liveRole !== 'lecturer' || !mqttClient || !mqttClient.connected) return;
+      const payload = {
+        topic: currentTopic,
+        slide: currentSlide,
+        total: totalSlides,
+        focus: extraFocus !== undefined ? extraFocus : (latestLecturerState ? latestLecturerState.focus : null),
+        ts: Date.now()
+      };
+      latestLecturerState = payload;
+      mqttClient.publish(`${topicPrefix()}/state`, JSON.stringify(payload), { retain: true, qos: 0 });
+    }
+
+    function publishStrokesSnapshot() {
+      if (liveRole !== 'lecturer' || !mqttClient || !mqttClient.connected) return;
+      const snapshot = {
+        topic: currentTopic,
+        slide: currentSlide,
+        strokes: strokeHistory.slice(-1200),
+        ts: Date.now()
+      };
+      mqttClient.publish(`${topicPrefix()}/strokes`, JSON.stringify(snapshot), { retain: true, qos: 0 });
+    }
+
+    function sendLaser(visible, nx, ny) {
+      if (liveRole !== 'lecturer' || !mqttClient || !mqttClient.connected) return;
+      const now = Date.now();
+      if (visible && now - lastLaserSent < 30) return;
+      lastLaserSent = now;
+      mqttClient.publish(`${topicPrefix()}/laser`, JSON.stringify({ visible, x: nx, y: ny, ts: now }));
+    }
+
+    function sendCursor(visible, nx, ny, mode) {
+      if (liveRole !== 'lecturer' || !mqttClient || !mqttClient.connected) return;
+      const now = Date.now();
+      if (visible && now - lastCursorSent < 35) return;
+      lastCursorSent = now;
+      mqttClient.publish(`${topicPrefix()}/cursor`, JSON.stringify({ visible, x: nx, y: ny, mode: mode || 'normal', ts: now }));
+    }
+
+    function sendStroke(x1, y1, x2, y2, color) {
+      if (liveRole !== 'lecturer' || !mqttClient || !mqttClient.connected) return;
+      mqttClient.publish(`${topicPrefix()}/draw`, JSON.stringify({
+        topic: currentTopic,
+        slide: currentSlide,
+        x1, y1, x2, y2, color
+      }));
+    }
+
+    function renderFocusBanner(focus) {
+      if (!focus || (!focus.text && !focus.page)) {
+        focusChip.classList.add('hidden');
+        focusChip.innerHTML = '';
+        return;
+      }
+      const href = (ASSET_BASE || '') + focus.page;
+      const safeText = (focus.text || 'Open notes page').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      focusChip.innerHTML = `📌 ${safeText} <a href="${href}" target="_blank" rel="noopener noreferrer">Open Page ↗</a>`;
+      focusChip.classList.remove('hidden');
+      setTimeout(fitSlideToStage, 50);
+    }
+
+    function updateLiveStatusLabel() {
+      if (!liveRole) return;
+      const connected = mqttClient && mqttClient.connected;
+      liveDot.classList.toggle('offline', !connected);
+      const tLabel = currentTopic.replace('topic', 'T');
+      if (!connected) {
+        liveStatusText.textContent = `Connecting (${roomCode})...`;
+        return;
+      }
+      if (liveRole === 'lecturer') {
+        const now = Date.now();
+        for (const [id, ts] of studentPeers.entries()) {
+          if (now - ts > 25000) studentPeers.delete(id);
+        }
+        liveStatusText.textContent = `LIVE • ${roomCode} • ${tLabel} S${currentSlide} • 👥 ${studentPeers.size}`;
+      } else {
+        liveStatusText.textContent = followLecturer
+          ? `LIVE • Following (${roomCode}) • ${tLabel} S${currentSlide}`
+          : `${roomCode} • Free Browse`;
+      }
+    }
+
+    let presenceTimer = null;
+    function connectLive(role, room) {
+      disconnectLive();
+      if (typeof mqtt === 'undefined') {
+        alert('Live sync library could not load (check internet connection).');
+        return;
+      }
+      liveRole = role;
+      roomCode = (room || 'DJM50272').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'DJM50272';
+      followLecturer = true;
+
+      liveBanner.classList.add('show');
+      liveBtn.classList.toggle('broadcasting', role === 'lecturer');
+      focusBtn.classList.toggle('hidden', role !== 'lecturer');
+      copyJoinLinkBtn.classList.toggle('hidden', role !== 'lecturer');
+      followToggleBtn.classList.toggle('hidden', role !== 'student');
+      updateLiveStatusLabel();
+      setTimeout(fitSlideToStage, 50);
+
+      mqttClient = mqtt.connect(MQTT_BROKER, {
+        clientId: myClientId + '_' + Date.now().toString(36),
+        clean: true,
+        reconnectPeriod: 3000
+      });
+
+      mqttClient.on('connect', () => {
+        updateLiveStatusLabel();
+        if (role === 'lecturer') {
+          mqttClient.subscribe(`${topicPrefix()}/presence`);
+          publishState();
+          publishStrokesSnapshot();
+        } else {
+          mqttClient.subscribe(`${topicPrefix()}/state`);
+          mqttClient.subscribe(`${topicPrefix()}/laser`);
+          mqttClient.subscribe(`${topicPrefix()}/cursor`);
+          mqttClient.subscribe(`${topicPrefix()}/draw`);
+          mqttClient.subscribe(`${topicPrefix()}/strokes`);
+          mqttClient.subscribe(`${topicPrefix()}/clear`);
+          const beat = () => {
+            if (mqttClient && mqttClient.connected) {
+              mqttClient.publish(`${topicPrefix()}/presence`, JSON.stringify({ id: myClientId, ts: Date.now() }));
+            }
+          };
+          beat();
+          presenceTimer = setInterval(beat, 12000);
+        }
+      });
+
+      mqttClient.on('reconnect', updateLiveStatusLabel);
+      mqttClient.on('offline', updateLiveStatusLabel);
+
+      mqttClient.on('message', (topic, message) => {
+        let data;
+        try { data = JSON.parse(message.toString()); } catch (e) { return; }
+
+        if (role === 'lecturer' && topic.endsWith('/presence')) {
+          const isNewPeer = data.id && !studentPeers.has(data.id);
+          if (data.id) studentPeers.set(data.id, Date.now());
+          if (isNewPeer) {
+            publishState();
+            publishStrokesSnapshot();
+          }
+          updateLiveStatusLabel();
+          return;
+        }
+
+        if (role === 'student') {
+          if (topic.endsWith('/state')) {
+            latestLecturerState = data;
+            renderFocusBanner(data.focus);
+            if (followLecturer) {
+              const topicChanged = Boolean(data.topic && data.topic !== currentTopic);
+              if (topicChanged) setTopicByValue(data.topic);
+              if (data.slide && (data.slide !== currentSlide || topicChanged)) {
+                updateSlide(data.slide, true);
+              }
+            }
+          } else if (topic.endsWith('/laser') && followLecturer) {
+            if (laserHideTimer) { clearTimeout(laserHideTimer); laserHideTimer = null; }
+            if (data.visible) {
+              lecturerCursor.style.display = 'none';
+              laser.style.display = 'block';
+              positionOverlay(laser, data.x, data.y);
+              laserHideTimer = setTimeout(() => { laser.style.display = 'none'; }, 10000);
+            } else {
+              laser.style.display = 'none';
+            }
+          } else if (topic.endsWith('/cursor') && followLecturer) {
+            if (cursorHideTimer) { clearTimeout(cursorHideTimer); cursorHideTimer = null; }
+            if (data.visible) {
+              lecturerCursor.style.display = 'block';
+              positionOverlay(lecturerCursor, data.x, data.y);
+              const tagEl = lecturerCursor.querySelector('.cursor-tag');
+              if (tagEl) tagEl.textContent = data.mode === 'pen' ? 'Lecturer (Pen)' : 'Lecturer';
+              cursorHideTimer = setTimeout(() => { lecturerCursor.style.display = 'none'; }, 8000);
+            } else {
+              lecturerCursor.style.display = 'none';
+            }
+          } else if (topic.endsWith('/draw') && followLecturer) {
+            if (data.topic && data.topic !== currentTopic) {
+              setTopicByValue(data.topic);
+              if (data.slide) updateSlide(data.slide, true);
+            } else if (data.slide && data.slide !== currentSlide) {
+              updateSlide(data.slide, true);
+            }
+            const seg = { x1: data.x1, y1: data.y1, x2: data.x2, y2: data.y2, color: data.color || '#EF4444' };
+            strokeHistory.push(seg);
+            drawSegment(seg);
+          } else if (topic.endsWith('/strokes') && followLecturer) {
+            if (Array.isArray(data.strokes)) {
+              pendingRemoteStrokes = { topic: data.topic, slide: data.slide, strokes: data.strokes };
+              if (data.topic === currentTopic && data.slide === currentSlide) {
+                strokeHistory = data.strokes.slice();
+                redrawAllStrokes();
+              }
+            }
+          } else if (topic.endsWith('/clear') && followLecturer) {
+            pendingRemoteStrokes = null;
+            clearDrawings(true);
+          }
+        }
+      });
+    }
+
+    function disconnectLive() {
+      if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+      if (cursorHideTimer) { clearTimeout(cursorHideTimer); cursorHideTimer = null; }
+      if (laserHideTimer) { clearTimeout(laserHideTimer); laserHideTimer = null; }
+      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
+      liveRole = null;
+      pendingRemoteStrokes = null;
+      studentPeers.clear();
+      liveBanner.classList.remove('show');
+      liveBtn.classList.remove('broadcasting');
+      focusBtn.classList.add('hidden');
+      copyJoinLinkBtn.classList.add('hidden');
+      followToggleBtn.classList.add('hidden');
+      laser.style.display = 'none';
+      lecturerCursor.style.display = 'none';
+      renderFocusBanner(null);
+      setTimeout(fitSlideToStage, 50);
+    }
+
+    // ==================== MOUSE WHEEL ZOOM, DRAG PAN, LASER & PEN ====================
+    function getNormalizedCoords(clientX, clientY) {
+      const rect = drawCanvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return { nx: 0, ny: 0 };
+      return {
+        nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        ny: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+      };
+    }
+
+    // Mouse Wheel Zoom anchored at cursor
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+      zoomAtPoint(zoomScale * factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Double-click to zoom in/out at clicked area
+    drawCanvas.addEventListener('dblclick', (e) => {
+      if (currentMode !== 'normal') return;
+      if (zoomScale > 1.05) {
+        resetZoom();
+      } else {
+        zoomAtPoint(2.2, e.clientX, e.clientY);
+      }
+    });
+
+    drawCanvas.addEventListener('mousedown', (e) => {
+      if (currentMode === 'pen') {
+        isDrawing = true;
+        lastDrawPt = getNormalizedCoords(e.clientX, e.clientY);
+      } else if (currentMode === 'normal' && zoomScale > 1.01) {
+        isPanning = true;
+        panStart = { x: e.clientX - panX, y: e.clientY - panY };
+        applyTransform();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isPanning && panStart) {
+        panX = e.clientX - panStart.x;
+        panY = e.clientY - panStart.y;
+        clampPan();
+        applyTransform();
+        return;
+      }
+      const rect = drawCanvas.getBoundingClientRect();
+      const insideCanvas = rect.width > 0 && rect.height > 0 &&
+        e.clientX >= rect.left && e.clientX <= rect.right &&
+        e.clientY >= rect.top && e.clientY <= rect.bottom;
+
+      if (currentMode === 'laser') {
+        if (!insideCanvas) return;
+        const { nx, ny } = getNormalizedCoords(e.clientX, e.clientY);
+        laser.style.display = 'block';
+        positionOverlay(laser, nx, ny);
+        sendLaser(true, nx, ny);
+      } else if (currentMode === 'pen' && isDrawing && lastDrawPt) {
+        const pt = getNormalizedCoords(e.clientX, e.clientY);
+        const seg = { x1: lastDrawPt.nx, y1: lastDrawPt.ny, x2: pt.nx, y2: pt.ny, color: penColor };
+        strokeHistory.push(seg);
+        drawSegment(seg);
+        sendStroke(seg.x1, seg.y1, seg.x2, seg.y2, seg.color);
+        sendCursor(true, pt.nx, pt.ny, 'pen');
+        lastDrawPt = pt;
+      } else if (liveRole === 'lecturer') {
+        if (insideCanvas) {
+          const { nx, ny } = getNormalizedCoords(e.clientX, e.clientY);
+          sendCursor(true, nx, ny, currentMode);
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      const wasDrawing = isDrawing;
+      isDrawing = false;
+      lastDrawPt = null;
+      if (wasDrawing && liveRole === 'lecturer') {
+        publishStrokesSnapshot();
+      }
+      if (isPanning) {
+        isPanning = false;
+        panStart = null;
+        applyTransform();
+      }
+    });
+
+    drawCanvas.addEventListener('mouseleave', () => {
+      if (currentMode === 'laser') {
+        laser.style.display = 'none';
+        sendLaser(false, 0, 0);
+      } else if (liveRole === 'lecturer') {
+        sendCursor(false, 0, 0, currentMode);
+      }
+    });
+
+    // ==================== TOUCH GESTURES: PINCH-TO-ZOOM, PAN, DOUBLE-TAP, SWIPE ====================
+    function touchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+    function touchMid(t1, t2) {
+      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        // Begin 2-finger pinch zoom & pan
+        isDrawing = false;
+        isPanning = false;
+        swipeStart = null;
+        const t1 = e.touches[0], t2 = e.touches[1];
+        const mid = touchMid(t1, t2);
+        const rect = wrapper.getBoundingClientRect();
+        pinchState = {
+          startDist: touchDist(t1, t2),
+          startScale: zoomScale,
+          localX: (mid.x - rect.left) / zoomScale,
+          localY: (mid.y - rect.top) / zoomScale,
+          originX: rect.left - panX,
+          originY: rect.top - panY
+        };
+        return;
+      }
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        pinchState = null;
+
+        // Double-tap zoom in/out in normal mode
+        if (currentMode === 'normal') {
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            lastTapTime = 0;
+            if (zoomScale > 1.05) resetZoom();
+            else zoomAtPoint(2.2, t.clientX, t.clientY);
+            return;
+          }
+          lastTapTime = now;
+        }
+
+        if (currentMode === 'pen') {
+          isDrawing = true;
+          lastDrawPt = getNormalizedCoords(t.clientX, t.clientY);
+        } else if (currentMode === 'laser') {
+          const { nx, ny } = getNormalizedCoords(t.clientX, t.clientY);
+          laser.style.display = 'block';
+          positionOverlay(laser, nx, ny);
+          sendLaser(true, nx, ny);
+        } else if (zoomScale > 1.01) {
+          isPanning = true;
+          panStart = { x: t.clientX - panX, y: t.clientY - panY };
+        } else {
+          swipeStart = { x: t.clientX, y: t.clientY, ts: Date.now() };
+        }
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchState) {
+        e.preventDefault();
+        const t1 = e.touches[0], t2 = e.touches[1];
+        const dist = touchDist(t1, t2);
+        const mid = touchMid(t1, t2);
+        const nextScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchState.startScale * (dist / pinchState.startDist)));
+        zoomScale = nextScale;
+        panX = mid.x - pinchState.originX - pinchState.localX * zoomScale;
+        panY = mid.y - pinchState.originY - pinchState.localY * zoomScale;
+        clampPan();
+        applyTransform();
+        showZoomToast();
+        return;
+      }
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        if (isPanning && panStart) {
+          e.preventDefault();
+          panX = t.clientX - panStart.x;
+          panY = t.clientY - panStart.y;
+          clampPan();
+          applyTransform();
+        } else if (currentMode === 'laser') {
+          e.preventDefault();
+          const { nx, ny } = getNormalizedCoords(t.clientX, t.clientY);
+          laser.style.display = 'block';
+          positionOverlay(laser, nx, ny);
+          sendLaser(true, nx, ny);
+        } else if (currentMode === 'pen' && isDrawing && lastDrawPt) {
+          e.preventDefault();
+          const pt = getNormalizedCoords(t.clientX, t.clientY);
+          const seg = { x1: lastDrawPt.nx, y1: lastDrawPt.ny, x2: pt.nx, y2: pt.ny, color: penColor };
+          strokeHistory.push(seg);
+          drawSegment(seg);
+          sendStroke(seg.x1, seg.y1, seg.x2, seg.y2, seg.color);
+          sendCursor(true, pt.nx, pt.ny, 'pen');
+          lastDrawPt = pt;
+        }
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchState = null;
+      if (e.touches.length === 0) {
+        // Horizontal swipe to flip slides when unzoomed in normal mode
+        if (swipeStart && zoomScale <= 1.01 && currentMode === 'normal' && e.changedTouches.length === 1) {
+          const t = e.changedTouches[0];
+          const dx = t.clientX - swipeStart.x;
+          const dy = t.clientY - swipeStart.y;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - swipeStart.ts < 500) {
+            if (dx < 0 && currentSlide < totalSlides) updateSlide(currentSlide + 1);
+            else if (dx > 0 && currentSlide > 1) updateSlide(currentSlide - 1);
+          }
+        }
+        const wasDrawing = isDrawing;
+        swipeStart = null;
+        isPanning = false;
+        panStart = null;
+        isDrawing = false;
+        lastDrawPt = null;
+        if (wasDrawing && liveRole === 'lecturer') {
+          publishStrokesSnapshot();
+          sendCursor(false, 0, 0, 'pen');
+        }
+        if (currentMode === 'laser') {
+          laser.style.display = 'none';
+          sendLaser(false, 0, 0);
+        }
+      }
+    });
+
+    // ==================== BUTTON & KEYBOARD WIRING ====================
+    prevBtn.addEventListener('click', () => { if (currentSlide > 1) updateSlide(currentSlide - 1); });
+    nextBtn.addEventListener('click', () => { if (currentSlide < totalSlides) updateSlide(currentSlide + 1); });
+    fsPrevBtn.addEventListener('click', () => { if (currentSlide > 1) updateSlide(currentSlide - 1); });
+    fsNextBtn.addEventListener('click', () => { if (currentSlide < totalSlides) updateSlide(currentSlide + 1); });
+    jumpInput.addEventListener('change', (e) => {
+      const target = parseInt(e.target.value, 10);
+      if (!isNaN(target)) updateSlide(target);
+    });
+    topicSelect.addEventListener('change', (e) => {
+      setTopicByValue(e.target.value);
+      updateSlide(1);
+    });
+
+    zoomInBtn.addEventListener('click', () => zoomCenter(1.25));
+    zoomOutBtn.addEventListener('click', () => zoomCenter(1 / 1.25));
+    zoomResetBtn.addEventListener('click', resetZoom);
+    fsZoomInBtn.addEventListener('click', () => zoomCenter(1.25));
+    fsZoomOutBtn.addEventListener('click', () => zoomCenter(1 / 1.25));
+    fsZoomResetBtn.addEventListener('click', resetZoom);
+
+    laserBtn.addEventListener('click', () => setMode(currentMode === 'laser' ? 'normal' : 'laser'));
+    penBtn.addEventListener('click', () => setMode(currentMode === 'pen' ? 'normal' : 'pen'));
+    penColorInput.addEventListener('input', (e) => { penColor = e.target.value; });
+    clearPenBtn.addEventListener('click', () => clearDrawings(false));
+
+    mobileMoreBtn.addEventListener('click', () => {
+      const open = toolsDrawer.classList.toggle('open');
+      mobileMoreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      setTimeout(fitSlideToStage, 40);
+    });
+
+    // Immersive Fullscreen (works on iPhone/Android/Tablet/PC/48" TV even if native Fullscreen API is unavailable)
+    function toggleImmersiveFullscreen() {
+      const entering = !document.body.classList.contains('immersive-fs');
+      document.body.classList.toggle('immersive-fs', entering);
+      if (entering) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      setTimeout(fitSlideToStage, 80);
+    }
+
+    fullscreenBtn.addEventListener('click', toggleImmersiveFullscreen);
+    fsExitBtn.addEventListener('click', () => {
+      document.body.classList.remove('immersive-fs');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setTimeout(fitSlideToStage, 80);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove('immersive-fs');
+        setTimeout(fitSlideToStage, 80);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        if (currentSlide < totalSlides) updateSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        if (currentSlide > 1) updateSlide(currentSlide - 1);
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomCenter(1.25);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        zoomCenter(1 / 1.25);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetZoom();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleImmersiveFullscreen();
+      } else if (e.key === 'l' || e.key === 'L') {
+        setMode(currentMode === 'laser' ? 'normal' : 'laser');
+      } else if (e.key === 'p' || e.key === 'P') {
+        setMode(currentMode === 'pen' ? 'normal' : 'pen');
+      } else if (e.key === 'Escape' && document.body.classList.contains('immersive-fs')) {
+        fsExitBtn.click();
+      }
+    });
+
+    // Live Modal handlers
+    function setModalRole(r) {
+      selectedModalRole = r;
+      tabStudent.classList.toggle('active', r === 'student');
+      tabLecturer.classList.toggle('active', r === 'lecturer');
+      pinField.classList.toggle('hidden', r !== 'lecturer');
+      confirmLiveBtn.textContent = r === 'lecturer' ? 'Start Broadcasting' : 'Join Live Class';
+      modalError.textContent = '';
+    }
+    tabStudent.addEventListener('click', () => setModalRole('student'));
+    tabLecturer.addEventListener('click', () => setModalRole('lecturer'));
+
+    liveBtn.addEventListener('click', () => {
+      modalError.textContent = '';
+      liveModal.classList.add('open');
+    });
+    cancelModalBtn.addEventListener('click', () => liveModal.classList.remove('open'));
+    confirmLiveBtn.addEventListener('click', () => {
+      const code = roomCodeInput.value.trim();
+      if (!code) { modalError.textContent = 'Please enter a room code.'; return; }
+      if (selectedModalRole === 'lecturer' && !isAuthenticatedLecturer()) {
+        modalError.textContent = 'Access denied: Only logged-in Admin / Staff accounts can broadcast.';
+        return;
+      }
+      liveModal.classList.remove('open');
+      connectLive(selectedModalRole, code);
+    });
+    leaveLiveBtn.addEventListener('click', disconnectLive);
+
+    followToggleBtn.addEventListener('click', () => {
+      followLecturer = !followLecturer;
+      followToggleBtn.textContent = followLecturer ? '🔒 Following' : '🔓 Free Browse';
+      if (!followLecturer) {
+        laser.style.display = 'none';
+        lecturerCursor.style.display = 'none';
+      } else if (latestLecturerState) {
+        setTopicByValue(latestLecturerState.topic);
+        updateSlide(latestLecturerState.slide, true);
+      }
+      updateLiveStatusLabel();
+    });
+
+    copyJoinLinkBtn.addEventListener('click', () => {
+      const base = ASSET_BASE || (window.location.origin + window.location.pathname.replace(/[^/]*$/, ''));
+      const url = `${base}interactive_slides.html?room=${encodeURIComponent(roomCode)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          copyJoinLinkBtn.textContent = '✅ Copied!';
+          setTimeout(() => { copyJoinLinkBtn.textContent = '🔗 Copy Link'; }, 2000);
+        }).catch(() => prompt('Copy this Student Join Link:', url));
+      } else {
+        prompt('Copy this Student Join Link:', url);
+      }
+    });
+
+    focusBtn.addEventListener('click', () => focusModal.classList.add('open'));
+    cancelFocusBtn.addEventListener('click', () => focusModal.classList.remove('open'));
+    clearFocusBtn.addEventListener('click', () => {
+      renderFocusBanner(null);
+      publishState(null);
+      focusModal.classList.remove('open');
+    });
+    sendFocusBtn.addEventListener('click', () => {
+      const focusObj = { page: focusPageSelect.value, text: focusNoteInput.value.trim() || focusPageSelect.selectedOptions[0].text };
+      renderFocusBanner(focusObj);
+      publishState(focusObj);
+      focusModal.classList.remove('open');
+    });
+
+    // Preload next 3 slides
+    slideImg.addEventListener('load', () => {
+      for (let i = 1; i <= 3; i++) {
+        if (currentSlide + i <= totalSlides) {
+          const pre = new Image();
+          pre.src = `${ASSET_BASE}slides_img/${currentTopic}/Slide${currentSlide + i}.JPG`;
+        }
+      }
+    });
+
+    // Init
+    updateSlide(1, true);
+    setTimeout(fitSlideToStage, 60);
+    const params = new URLSearchParams(window.location.search);
+    const autoCfg = window.AUTO_LIVE_CONFIG || {};
+    const autoRoom = autoCfg.room || params.get('room');
+    const autoRole = autoCfg.role || (autoRoom ? 'student' : null);
+    if (autoRoom && autoRole) {
+      roomCodeInput.value = autoRoom;
+      connectLive(autoRole, autoRoom);
+    }
+  </script>
+</body>
+</html>
