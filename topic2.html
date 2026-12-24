@@ -55,6 +55,7 @@
         <li><a href="#t2-4">2.4 Integral Control (I)</a></li>
         <li><a href="#t2-5">2.5 Derivative Control (D)</a></li>
         <li><a href="#t2-6">2.6 Composite PI, PD, PID &amp; Lab</a></li>
+        <li><a href="#t2-sim" style="color:#0F766E;font-weight:700;">Interactive PID Teaching Simulator</a></li>
         <li><a href="#t2-tuning">Industrial PID Tuning (Ziegler-Nichols)</a></li>
         <li><a href="#t2-video">Curated YouTube Lectures</a></li>
         <li><a href="#t2-tutorial">Tutorials &amp; Auto-Checker</a></li>
@@ -68,6 +69,10 @@
         <span class="badge badge-info">Topic 2.0 | CLO1 (C4) &amp; CLO2 (P4) | 20.0 Hours SLT | 77 Official Lecture Slides</span>
         <h1 style="margin:0.45rem 0 0.5rem;">2.0 Controller Principle</h1>
         <p>Topic 2 is the heart of industrial process engineering (20.0h SLT). You will master why physical processes suffer from <strong>Lagging</strong>, why simple <strong>ON/OFF</strong> switches oscillate, and how engineers combine <strong>Proportional (P)</strong>, <strong>Integral (I)</strong>, and <strong>Derivative (D)</strong> actions to achieve fast, accurate, zero-offset control.</p>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.75rem;">
+          <a href="#t2-sim" class="btn btn-sm btn-primary" style="background:#0D9488;border-color:#0D9488;">Jump to Interactive PID Simulator (P / PI / PID)</a>
+          <a href="pid_simulator.html?view=closed-loop-pid" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">Open Fullscreen (Projector / Tablet) &rarr;</a>
+        </div>
         <div style="background:#FFF8E6;border-left:4px solid #E1AB37;border-radius:10px;padding:1rem 1.1rem;margin-top:0.75rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;align-items:center;">
           <div>
             <strong>Before We Start (Engineering Hook):</strong><br>
@@ -340,17 +345,19 @@
         </div>
 
         <div data-djm-lab="pid-tuning" style="margin-top:1.25rem;"></div>
+      </section>
 
-        <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #E2E8F0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
-            <div>
-              <h3 style="margin:0;color:#0B3B60;">Interactive Teaching Simulator: Closed-Loop PID, P Only, PI &amp; PID Control</h3>
-              <p style="margin:0.25rem 0 0;font-size:0.9rem;color:#475569;">Switch between Closed-Loop PID, P Only, PI, and PID modes, drag Kp/Ki/Kd/Setpoint sliders live, inject a t = 5 s disturbance, and inspect Rise Time, Overshoot, Settling Time, and Steady-State Error.</p>
-            </div>
-            <a href="pid_simulator.html?view=closed-loop-pid" target="_blank" rel="noopener" class="btn btn-primary" style="background:#0D9488;border-color:#0D9488;">Open Fullscreen (Projector / Tablet) &rarr;</a>
+      <!-- Interactive Teaching Simulator (Always Unlocked) -->
+      <section class="content-card" id="t2-sim" style="margin-bottom:1.25rem;border-top:4px solid #0D9488;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
+          <div>
+            <span class="badge badge-info" style="background:#CCFBF1;color:#0F766E;">Interactive Teaching Simulator</span>
+            <h2 style="margin:0.3rem 0 0;color:#0B3B60;">Closed-Loop PID, P Only, PI &amp; PID Live Simulator</h2>
+            <p style="margin:0.25rem 0 0;font-size:0.9rem;color:#475569;">Switch between Closed-Loop PID, P Only, PI, and PID modes, drag Kp/Ki/Kd/Setpoint sliders live, inject a t = 5 s disturbance, and inspect Rise Time, Overshoot, Settling Time, and Steady-State Error.</p>
           </div>
-          <iframe src="pid_simulator.html?view=closed-loop-pid" title="DJM50272 Interactive PID Teaching Simulator" loading="lazy" style="width:100%;height:780px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;"></iframe>
+          <a href="pid_simulator.html?view=closed-loop-pid" target="_blank" rel="noopener" class="btn btn-primary" style="background:#0D9488;border-color:#0D9488;">Open Fullscreen (Projector / Tablet) &rarr;</a>
         </div>
+        <iframe src="pid_simulator.html?view=closed-loop-pid" title="DJM50272 Interactive PID Teaching Simulator" loading="lazy" style="width:100%;height:780px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;"></iframe>
       </section>
 
       <!-- Industrial PID Tuning & Modern Industry 4.0 Applications -->

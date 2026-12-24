@@ -51,7 +51,9 @@
         <li><a href="#t4-intro">Why Stability Matters</a></li>
         <li><a href="#t4-1">4.1 Routh-Hurwitz &amp; 2nd-Order</a></li>
         <li><a href="#t4-2">4.2 Root Locus Construction</a></li>
+        <li><a href="#t4-sim-rl" style="color:#0F766E;font-weight:700;">Root Locus Simulator</a></li>
         <li><a href="#t4-3">4.3 Bode Plot, GM &amp; PM</a></li>
+        <li><a href="#t4-sim-bode" style="color:#0F766E;font-weight:700;">Bode Plot Simulator</a></li>
         <li><a href="#t4-industry">Modern Stability &amp; Career Exposure</a></li>
         <li><a href="#t4-video">Curated YouTube Lectures</a></li>
         <li><a href="#t4-tutorial">Tutorials &amp; Auto-Checker</a></li>
@@ -65,6 +67,11 @@
         <span class="badge badge-info">Topic 4.0 | CLO1 (C4, PLO2) | 12.0 Hours SLT | 85 Official Lecture Slides</span>
         <h1 style="margin:0.45rem 0 0.5rem;">4.0 Stability and Performance Test</h1>
         <p>Evaluate whether a closed-loop control system is safe, fast, and robust across three complementary engineering tools: <strong>Routh-Hurwitz Algebraic Criterion</strong> (stability without solving roots), <strong>Root Locus</strong> (s-plane pole trajectories as gain K varies), and <strong>Bode Plots</strong> (frequency-domain Gain Margin and Phase Margin).</p>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.75rem;">
+          <a href="#t4-sim-rl" class="btn btn-sm btn-primary" style="background:#0D9488;border-color:#0D9488;">Jump to Root Locus Simulator</a>
+          <a href="#t4-sim-bode" class="btn btn-sm btn-primary" style="background:#0F766E;border-color:#0F766E;">Jump to Bode Plot Simulator</a>
+          <a href="pid_simulator.html?view=root-locus" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">Open Fullscreen (Projector / Tablet) &rarr;</a>
+        </div>
         <div style="background:#FFF8E6;border-left:4px solid #E1AB37;border-radius:8px;padding:0.9rem 1.05rem;margin-top:0.75rem;">
           <strong>High-Stakes Mechanical &amp; Aerospace Applications (v2026 Deck):</strong><br>
           Unstable control loops destroy hardware: <strong>Aircraft Autopilots</strong>, <strong>Power Grid Frequency Loops</strong>, <strong>Autonomous Vehicles</strong>, <strong>UAV Drone Flight Stabilization</strong>, and <strong>Industrial Robotic Arms</strong> all rely on Routh-Hurwitz, Root Locus, and Bode margins to guarantee stability BEFORE power is ever switched on.
@@ -262,17 +269,19 @@
           3. Asymptote angles: <code>(2q + 1)*180 / 3 = +60 deg, -60 deg, 180 deg</code>; Centroid: <code>sigma_a = (0 - 2 - 4) / 3 = -2.0</code>.<br>
           4. Characteristic Eq: <code>s^3 + 6s^2 + 8s + K = 0</code>. By Routh-Hurwitz, <code>K_crit = 6 * 8 = 48</code>, crossing the jw-axis at <code>w = sqrt(8) = 2.83 rad/s</code>.
         </div>
+      </section>
 
-        <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #E2E8F0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
-            <div>
-              <h3 style="margin:0;color:#0B3B60;">Interactive Teaching Simulator: Root Locus (s-Plane)</h3>
-              <p style="margin:0.25rem 0 0;font-size:0.9rem;color:#475569;">Drag the Kp gain slider to watch closed-loop poles migrate in real time across the s-plane from the Stable Left-Half Plane (LHP) toward the Unstable Right-Half Plane (RHP).</p>
-            </div>
-            <a href="pid_simulator.html?view=root-locus" target="_blank" rel="noopener" class="btn btn-primary" style="background:#0D9488;border-color:#0D9488;">Open Fullscreen (Projector / Tablet) &rarr;</a>
+      <!-- Interactive Teaching Simulator: Root Locus (Always Unlocked) -->
+      <section class="content-card" id="t4-sim-rl" style="margin-bottom:1.25rem;border-top:4px solid #0D9488;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
+          <div>
+            <span class="badge badge-info" style="background:#CCFBF1;color:#0F766E;">Interactive Teaching Simulator</span>
+            <h2 style="margin:0.3rem 0 0;color:#0B3B60;">Root Locus (s-Plane) Live Simulator</h2>
+            <p style="margin:0.25rem 0 0;font-size:0.9rem;color:#475569;">Drag the Kp gain slider to watch closed-loop poles migrate in real time across the s-plane from the Stable Left-Half Plane (LHP) toward the Unstable Right-Half Plane (RHP).</p>
           </div>
-          <iframe src="pid_simulator.html?view=root-locus" title="DJM50272 Root Locus Interactive Teaching Simulator" loading="lazy" style="width:100%;height:780px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;"></iframe>
+          <a href="pid_simulator.html?view=root-locus" target="_blank" rel="noopener" class="btn btn-primary" style="background:#0D9488;border-color:#0D9488;">Open Fullscreen (Projector / Tablet) &rarr;</a>
         </div>
+        <iframe src="pid_simulator.html?view=root-locus" title="DJM50272 Root Locus Interactive Teaching Simulator" loading="lazy" style="width:100%;height:780px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;"></iframe>
       </section>
 
       <!-- Section 4.3 -->
@@ -328,17 +337,19 @@
         </figure>
 
         <div data-djm-lab="bode-plotter" style="margin-top:1.15rem;"></div>
+      </section>
 
-        <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #E2E8F0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
-            <div>
-              <h3 style="margin:0;color:#0B3B60;">Interactive Teaching Simulator: Bode Plot (Magnitude, Phase, GM &amp; PM)</h3>
-              <p style="margin:0.25rem 0 0;font-size:0.9rem;color:#475569;">Explore logarithmic frequency response with live Gain Margin (dB), Phase Margin (deg), crossover frequencies, and instant stability readout as you adjust gain Kp.</p>
-            </div>
-            <a href="pid_simulator.html?view=bode-plot" target="_blank" rel="noopener" class="btn btn-primary" style="background:#0D9488;border-color:#0D9488;">Open Fullscreen (Projector / Tablet) &rarr;</a>
+      <!-- Interactive Teaching Simulator: Bode Plot (Always Unlocked) -->
+      <section class="content-card" id="t4-sim-bode" style="margin-bottom:1.25rem;border-top:4px solid #0D9488;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
+          <div>
+            <span class="badge badge-info" style="background:#CCFBF1;color:#0F766E;">Interactive Teaching Simulator</span>
+            <h2 style="margin:0.3rem 0 0;color:#0B3B60;">Bode Plot (Magnitude, Phase, GM &amp; PM) Live Simulator</h2>
+            <p style="margin:0.25rem 0 0;font-size:0.9rem;color:#475569;">Explore logarithmic frequency response with live Gain Margin (dB), Phase Margin (deg), crossover frequencies, and instant stability readout as you adjust gain Kp.</p>
           </div>
-          <iframe src="pid_simulator.html?view=bode-plot" title="DJM50272 Bode Plot Interactive Teaching Simulator" loading="lazy" style="width:100%;height:780px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;"></iframe>
+          <a href="pid_simulator.html?view=bode-plot" target="_blank" rel="noopener" class="btn btn-primary" style="background:#0D9488;border-color:#0D9488;">Open Fullscreen (Projector / Tablet) &rarr;</a>
         </div>
+        <iframe src="pid_simulator.html?view=bode-plot" title="DJM50272 Bode Plot Interactive Teaching Simulator" loading="lazy" style="width:100%;height:780px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;"></iframe>
       </section>
 
       <!-- Modern Industry 4.0 Stability Applications -->
