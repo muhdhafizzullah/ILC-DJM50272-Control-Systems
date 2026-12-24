@@ -498,85 +498,345 @@
   }
 
   // =========================================================================
-  // LAB 5: Interactive Routh-Hurwitz Stability Checker (Topic 4)
+  // LAB 5: Interactive Step-by-Step Routh-Hurwitz Table Builder (Topic 4)
   // =========================================================================
   function mountRouthHurwitz(el) {
+    let order = 4; // 3 or 4
+    let currentStep = 6; // show all steps by default; user can step 1..maxStep
+
     el.innerHTML = `
-      <div class="lab-box" style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;padding:1rem;">
-        <div style="margin-bottom:0.75rem;">
-          <span class="badge badge-info">Interactive Lab 4.2</span>
-          <h4 style="margin:0.25rem 0 0;">Interactive Routh-Hurwitz Stability Checker (3rd-Order System)</h4>
-          <p style="margin:0.25rem 0 0;font-size:0.86rem;color:#475569;">Characteristic Equation: <code>a3*s^3 + a2*s^2 + a1*s + K = 0</code></p>
+      <div class="lab-box" style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;padding:1.1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="badge badge-info">Interactive Lab 4.2</span>
+            <h4 style="margin:0.25rem 0 0;color:#0B3B60;">Interactive Step-by-Step Routh-Hurwitz Table Builder</h4>
+            <p data-routh-eq style="margin:0.25rem 0 0;font-size:0.88rem;color:#334155;font-weight:600;"></p>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" data-order="3">3rd-Order (s^3)</button>
+            <button type="button" class="btn btn-sm btn-primary" data-order="4">4th-Order (s^4)</button>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.65rem;margin-bottom:0.85rem;">
-          <label style="font-size:0.85rem;font-weight:600;">a3 (s^3): <input type="number" data-in="a3" value="1" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;"></label>
-          <label style="font-size:0.85rem;font-weight:600;">a2 (s^2): <input type="number" data-in="a2" value="4" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;"></label>
-          <label style="font-size:0.85rem;font-weight:600;">a1 (s^1): <input type="number" data-in="a1" value="6" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;"></label>
-          <label style="font-size:0.85rem;font-weight:600;">Gain K (s^0): <span data-val="k">12</span>
-            <input type="range" data-in="k" min="-5" max="40" step="1" value="12" style="width:100%;">
+
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.85rem;align-items:center;">
+          <span style="font-size:0.8rem;font-weight:700;color:#475569;">Presets:</span>
+          <button type="button" class="btn btn-sm btn-secondary" data-preset="ex4a">4th-Order Unstable (1,2,3,4,5)</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-preset="ex4s">4th-Order Stable (1,6,11,6,2)</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-preset="ex3s">3rd-Order Stable (1,4,6,12)</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-preset="ex3m">3rd-Order Marginal (1,4,6,24)</button>
+        </div>
+
+        <div data-routh-inputs style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.65rem;margin-bottom:0.9rem;">
+          <label data-wrap-a4 style="font-size:0.84rem;font-weight:600;">a4 (s^4):
+            <input type="number" data-in="a4" value="1" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;margin-top:0.2rem;">
+          </label>
+          <label style="font-size:0.84rem;font-weight:600;">a3 (s^3):
+            <input type="number" data-in="a3" value="2" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;margin-top:0.2rem;">
+          </label>
+          <label style="font-size:0.84rem;font-weight:600;">a2 (s^2):
+            <input type="number" data-in="a2" value="3" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;margin-top:0.2rem;">
+          </label>
+          <label style="font-size:0.84rem;font-weight:600;">a1 (s^1):
+            <input type="number" data-in="a1" value="4" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;margin-top:0.2rem;">
+          </label>
+          <label style="font-size:0.84rem;font-weight:600;">a0 / K (s^0):
+            <input type="number" data-in="a0" value="5" step="1" style="width:100%;padding:0.4rem;border:1px solid #CBD5E1;border-radius:6px;margin-top:0.2rem;">
           </label>
         </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;padding:0.6rem 0.85rem;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;margin-bottom:0.9rem;">
+          <div style="font-size:0.85rem;font-weight:700;color:#1E3A8A;" data-step-label>Step 6 of 6</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" data-step-btn="reset">Step 1 (Start)</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-step-btn="prev">&larr; Prev Step</button>
+            <button type="button" class="btn btn-sm btn-primary" data-step-btn="next" style="background:#0D9488;border-color:#0D9488;">Next Step &rarr;</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-step-btn="all">Show All Steps</button>
+          </div>
+        </div>
+
         <div data-routh-out></div>
       </div>
     `;
+
+    const wrapA4 = el.querySelector('[data-wrap-a4]');
+    const eqEl = el.querySelector('[data-routh-eq]');
+    const stepLabelEl = el.querySelector('[data-step-label]');
+    const outEl = el.querySelector('[data-routh-out]');
+    const a4In = el.querySelector('[data-in="a4"]');
     const a3In = el.querySelector('[data-in="a3"]');
     const a2In = el.querySelector('[data-in="a2"]');
     const a1In = el.querySelector('[data-in="a1"]');
-    const kIn = el.querySelector('[data-in="k"]');
-    const outEl = el.querySelector('[data-routh-out]');
+    const a0In = el.querySelector('[data-in="a0"]');
+
+    const fmt = (v) => {
+      if (!isFinite(v)) return 'Undefined';
+      const rounded = Math.abs(v) < 1e-9 ? 0 : v;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+    };
+    const signBadge = (v) => {
+      if (!isFinite(v)) return '<span style="color:#991B1B;font-weight:700;">(!)</span>';
+      if (Math.abs(v) < 1e-9) return '<span style="color:#B45309;font-weight:700;">(0)</span>';
+      return v > 0
+        ? '<span style="color:#15803D;font-weight:700;">(+)</span>'
+        : '<span style="color:#DC2626;font-weight:700;">(-)</span>';
+    };
+
+    function getMaxSteps() {
+      return order === 4 ? 6 : 5;
+    }
+
+    function updateOrderButtons() {
+      el.querySelectorAll('[data-order]').forEach(btn => {
+        const isCurrent = Number(btn.getAttribute('data-order')) === order;
+        btn.className = isCurrent ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+      });
+      wrapA4.style.display = order === 4 ? '' : 'none';
+    }
 
     function render() {
+      const maxSteps = getMaxSteps();
+      if (currentStep > maxSteps) currentStep = maxSteps;
+      if (currentStep < 1) currentStep = 1;
+
+      const a4 = parseFloat(a4In.value) || 0;
       const a3 = parseFloat(a3In.value) || 0;
       const a2 = parseFloat(a2In.value) || 0;
       const a1 = parseFloat(a1In.value) || 0;
-      const k = parseFloat(kIn.value) || 0;
-      el.querySelector('[data-val="k"]').textContent = k;
+      const a0 = parseFloat(a0In.value) || 0;
 
-      const b1 = a2 !== 0 ? ((a2 * a1 - a3 * k) / a2) : NaN;
-      const c1 = k;
-      const col = [a3, a2, b1, c1];
+      if (order === 4) {
+        eqEl.innerHTML = `Characteristic Equation: <code>${fmt(a4)}*s^4 + (${fmt(a3)})*s^3 + (${fmt(a2)})*s^2 + (${fmt(a1)})*s + (${fmt(a0)}) = 0</code>`;
+      } else {
+        eqEl.innerHTML = `Characteristic Equation: <code>${fmt(a3)}*s^3 + (${fmt(a2)})*s^2 + (${fmt(a1)})*s + (${fmt(a0)}) = 0</code>`;
+      }
 
+      const rows = [];
+      const steps = [];
+      let zeroPivotNote = '';
+
+      if (order === 4) {
+        // Row s^4
+        rows.push({ label: 's^4', cols: [a4, a2, a0], stepIdx: 1 });
+        steps.push({
+          title: 'Step 1: Fill Row s^4 (Alternating Coefficients from Highest Power)',
+          math: `Take every second coefficient starting at s^4: <code>[a4, a2, a0] = [${fmt(a4)}, ${fmt(a2)}, ${fmt(a0)}]</code>.`
+        });
+
+        // Row s^3
+        rows.push({ label: 's^3', cols: [a3, a1, 0], stepIdx: 2 });
+        steps.push({
+          title: 'Step 2: Fill Row s^3 (Remaining Alternating Coefficients)',
+          math: `Place the remaining odd-power coefficients and pad with 0: <code>[a3, a1, 0] = [${fmt(a3)}, ${fmt(a1)}, 0]</code>.`
+        });
+
+        // Row s^2
+        const pivot3 = Math.abs(a3) < 1e-9 ? 1e-6 : a3;
+        if (Math.abs(a3) < 1e-9) zeroPivotNote = 'Zero detected in Row s^3 Column 1; substituted small positive epsilon (1e-6) to continue.';
+        const b1 = (pivot3 * a2 - a4 * a1) / pivot3;
+        const b2 = (pivot3 * a0 - a4 * 0) / pivot3;
+        rows.push({ label: 's^2', cols: [b1, b2, 0], stepIdx: 3 });
+        steps.push({
+          title: 'Step 3: Compute Row s^2 (Cross-Multiply Using Pivot a3)',
+          math:
+            `&bull; <code>b1 = (a3*a2 - a4*a1) / a3 = (${fmt(a3)}*${fmt(a2)} - ${fmt(a4)}*${fmt(a1)}) / ${fmt(a3)} = (${fmt(a3 * a2)} - ${fmt(a4 * a1)}) / ${fmt(a3)} = <strong>${fmt(b1)}</strong></code><br>` +
+            `&bull; <code>b2 = (a3*a0 - a4*0) / a3 = (${fmt(a3)}*${fmt(a0)} - 0) / ${fmt(a3)} = <strong>${fmt(b2)}</strong></code>`
+        });
+
+        // Row s^1
+        const pivot2 = Math.abs(b1) < 1e-9 ? 1e-6 : b1;
+        if (Math.abs(b1) < 1e-9) zeroPivotNote = 'Zero detected in Row s^2 Column 1 (special case); substituted small positive epsilon (1e-6) to evaluate sign changes.';
+        const c1 = (pivot2 * a1 - a3 * b2) / pivot2;
+        rows.push({ label: 's^1', cols: [c1, 0, 0], stepIdx: 4 });
+        steps.push({
+          title: 'Step 4: Compute Row s^1 (Cross-Multiply Using Pivot b1)',
+          math:
+            `&bull; <code>c1 = (b1*a1 - a3*b2) / b1 = (${fmt(b1)}*${fmt(a1)} - ${fmt(a3)}*${fmt(b2)}) / ${fmt(b1)} = (${fmt(b1 * a1)} - ${fmt(a3 * b2)}) / ${fmt(b1)} = <strong>${fmt(c1)}</strong></code><br>` +
+            `&bull; <code>c2 = (b1*0 - a3*0) / b1 = <strong>0</strong></code>`
+        });
+
+        // Row s^0
+        const pivot1 = Math.abs(c1) < 1e-9 ? 1e-6 : c1;
+        if (Math.abs(c1) < 1e-9 && !zeroPivotNote) zeroPivotNote = 'Entire Row s^1 is zero (symmetric / jw-axis roots possible). Check Auxiliary Polynomial from Row s^2.';
+        const d1 = (pivot1 * b2 - b1 * 0) / pivot1;
+        rows.push({ label: 's^0', cols: [d1, 0, 0], stepIdx: 5 });
+        steps.push({
+          title: 'Step 5: Compute Row s^0 (Cross-Multiply Using Pivot c1)',
+          math: `&bull; <code>d1 = (c1*b2 - b1*0) / c1 = <strong>${fmt(d1)}</strong></code> (always equals <code>a0</code> when no zero row occurs).`
+        });
+      } else {
+        // 3rd-Order: a3*s^3 + a2*s^2 + a1*s + a0 = 0
+        rows.push({ label: 's^3', cols: [a3, a1], stepIdx: 1 });
+        steps.push({
+          title: 'Step 1: Fill Row s^3 (Alternating Coefficients from Highest Power)',
+          math: `Take alternating coefficients starting at s^3: <code>[a3, a1] = [${fmt(a3)}, ${fmt(a1)}]</code>.`
+        });
+
+        rows.push({ label: 's^2', cols: [a2, a0], stepIdx: 2 });
+        steps.push({
+          title: 'Step 2: Fill Row s^2 (Remaining Alternating Coefficients)',
+          math: `Place the remaining even-power coefficients: <code>[a2, a0] = [${fmt(a2)}, ${fmt(a0)}]</code>.`
+        });
+
+        const pivot2 = Math.abs(a2) < 1e-9 ? 1e-6 : a2;
+        if (Math.abs(a2) < 1e-9) zeroPivotNote = 'Zero detected in Row s^2 Column 1; substituted small positive epsilon (1e-6).';
+        const b1 = (pivot2 * a1 - a3 * a0) / pivot2;
+        rows.push({ label: 's^1', cols: [b1, 0], stepIdx: 3 });
+        steps.push({
+          title: 'Step 3: Compute Row s^1 (Cross-Multiply Using Pivot a2)',
+          math:
+            `&bull; <code>b1 = (a2*a1 - a3*a0) / a2 = (${fmt(a2)}*${fmt(a1)} - ${fmt(a3)}*${fmt(a0)}) / ${fmt(a2)} = (${fmt(a2 * a1)} - ${fmt(a3 * a0)}) / ${fmt(a2)} = <strong>${fmt(b1)}</strong></code><br>` +
+            `&bull; <code>b2 = (a2*0 - a3*0) / a2 = <strong>0</strong></code>`
+        });
+
+        const c1 = a0;
+        rows.push({ label: 's^0', cols: [c1, 0], stepIdx: 4 });
+        steps.push({
+          title: 'Step 4: Compute Row s^0 (Cross-Multiply Using Pivot b1)',
+          math: `&bull; <code>c1 = (b1*a0 - a2*0) / b1 = <strong>${fmt(c1)}</strong></code>`
+        });
+      }
+
+      // Final Step: Column 1 Sign-Change Analysis
+      const col1 = rows.map(r => r.cols[0]);
       let signChanges = 0;
       let prevSign = 0;
-      col.forEach(v => {
-        if (!isFinite(v) || v === 0) return;
+      const changeAtRow = new Set();
+      col1.forEach((v, idx) => {
+        if (!isFinite(v) || Math.abs(v) < 1e-9) return;
         const s = v > 0 ? 1 : -1;
-        if (prevSign !== 0 && s !== prevSign) signChanges++;
+        if (prevSign !== 0 && s !== prevSign) {
+          signChanges++;
+          changeAtRow.add(idx);
+        }
         prevSign = s;
       });
 
+      const isMarginal3 = order === 3 && a3 > 0 && a2 > 0 && Math.abs(col1[2]) < 1e-6 && a0 > 0;
+      const kCrit3 = (order === 3 && a3 > 0) ? (a2 * a1) / a3 : null;
       let verdict = '', bg = '#F0FDF4', bd = '#86EFAC';
-      const kCrit = a3 > 0 ? (a2 * a1) / a3 : 0;
-      if (a3 <= 0 || a2 <= 0) {
-        verdict = 'UNSTABLE (Non-positive leading coefficients; necessary condition failed)';
+
+      if (col1[0] <= 0) {
+        verdict = 'UNSTABLE (Leading coefficient is non-positive; preliminary check failed)';
         bg = '#FEF2F2'; bd = '#FCA5A5';
-      } else if (Math.abs(b1) < 1e-6 && k > 0) {
-        verdict = 'MARGINALLY STABLE (Row of zeros at s^1; sustained oscillation at K_crit = ' + kCrit.toFixed(2) + ')';
+      } else if (isMarginal3) {
+        const wOsc = Math.sqrt(Math.max(0, a0 / a2));
+        verdict = `MARGINALLY STABLE (Row s^1 is zero! Auxiliary Eq: ${fmt(a2)}*s^2 + ${fmt(a0)} = 0 -> sustained oscillation at w = ${wOsc.toFixed(2)} rad/s, K_crit = ${fmt(kCrit3)})`;
         bg = '#FEF3C7'; bd = '#FCD34D';
-      } else if (signChanges === 0 && b1 > 0 && c1 > 0) {
-        verdict = 'STABLE (0 sign changes in first column; valid stability range: 0 < K < ' + kCrit.toFixed(2) + ')';
+      } else if (signChanges === 0 && col1.every(v => v > 1e-9)) {
+        const extra = kCrit3 !== null ? ` | Stable gain range for a0 (K): 0 < K < ${fmt(kCrit3)}` : '';
+        verdict = `STABLE (0 sign changes in Column 1 -> all poles lie strictly in the Left-Half Plane)${extra}`;
       } else {
-        verdict = 'UNSTABLE (' + signChanges + ' sign change(s) in first column = ' + signChanges + ' RHP pole(s))';
+        verdict = `UNSTABLE (${signChanges} sign change(s) in Column 1 = exactly ${signChanges} unstable pole(s) in the Right-Half Plane)`;
         bg = '#FEF2F2'; bd = '#FCA5A5';
       }
 
+      const signChain = col1.map(v => `${fmt(v)} ${signBadge(v)}`).join(' &rarr; ');
+      steps.push({
+        title: `Step ${maxSteps}: Inspect Column 1 for Sign Changes`,
+        math: `Column 1 sequence: ${signChain}.<br>Total sign changes counted = <strong>${signChanges}</strong>.`
+      });
+
+      stepLabelEl.textContent = `Step ${currentStep} of ${maxSteps}: ${steps[currentStep - 1].title.replace(/^Step \d+:\s*/, '')}`;
+
+      // Build table HTML showing rows up to currentStep
+      const colHeaders = order === 4
+        ? '<th>Row</th><th style="background:#E0F2FE;color:#0B3B60;">Column 1 (Sign Check)</th><th>Column 2</th><th>Column 3</th>'
+        : '<th>Row</th><th style="background:#E0F2FE;color:#0B3B60;">Column 1 (Sign Check)</th><th>Column 2</th>';
+
+      const tableRowsHtml = rows.map((r, idx) => {
+        const isVisible = currentStep >= r.stepIdx;
+        const isActive = currentStep === r.stepIdx;
+        const isSignFlip = currentStep === maxSteps && changeAtRow.has(idx);
+        const rowStyle = isActive
+          ? 'background:#CCFBF1;outline:2px solid #0D9488;'
+          : (isSignFlip ? 'background:#FEE2E2;' : '');
+        const col1Bg = isSignFlip ? '#FECACA' : (isActive ? '#99F6E4' : '#F0F9FF');
+
+        if (!isVisible) {
+          const blanks = r.cols.map(() => '<td style="color:#94A3B8;font-style:italic;">?</td>').join('');
+          return `<tr><td><strong>${r.label}</strong></td>${blanks}</tr>`;
+        }
+
+        const flipTag = isSignFlip ? ' <span style="font-size:0.75rem;color:#991B1B;font-weight:700;">&larr; Sign Flip</span>' : '';
+        const cells = r.cols.map((val, cIdx) => {
+          if (cIdx === 0) {
+            return `<td style="background:${col1Bg};"><strong>${fmt(val)}</strong> ${signBadge(val)}${flipTag}</td>`;
+          }
+          return `<td>${fmt(val)}</td>`;
+        }).join('');
+        return `<tr style="${rowStyle}"><td><strong>${r.label}</strong></td>${cells}</tr>`;
+      }).join('');
+
+      const visibleStepsHtml = steps.slice(0, currentStep).map((st, idx) => {
+        const isLatest = idx === currentStep - 1;
+        return `
+          <div style="padding:0.6rem 0.85rem;border-radius:8px;margin-bottom:0.45rem;background:${isLatest ? '#FFFFFF' : '#F8FAFC'};border:${isLatest ? '2px solid #0D9488' : '1px solid #E2E8F0'};font-size:0.86rem;line-height:1.55;">
+            <div style="font-weight:700;color:${isLatest ? '#0F766E' : '#334155'};margin-bottom:0.2rem;">${st.title}</div>
+            <div>${st.math}</div>
+          </div>
+        `;
+      }).join('');
+
+      const verdictHtml = currentStep === maxSteps
+        ? `<div style="background:${bg};border:1px solid ${bd};padding:0.75rem 0.95rem;border-radius:8px;font-weight:700;font-size:0.9rem;margin-top:0.65rem;">Verdict: ${verdict}</div>`
+        : `<div style="background:#F1F5F9;border:1px dashed #94A3B8;padding:0.65rem 0.9rem;border-radius:8px;font-size:0.86rem;color:#475569;margin-top:0.65rem;">Click <strong>Next Step &rarr;</strong> to continue filling the Routh Table and reveal the stability verdict.</div>`;
+
+      const noteHtml = zeroPivotNote && currentStep >= 3
+        ? `<div style="background:#FFFBEB;border:1px solid #FCD34D;padding:0.55rem 0.8rem;border-radius:8px;font-size:0.83rem;color:#92400E;margin-top:0.55rem;"><strong>Special Case Note:</strong> ${zeroPivotNote}</div>`
+        : '';
+
       outEl.innerHTML = `
-        <table class="notes-table" style="max-width:460px;margin-bottom:0.75rem;">
-          <thead><tr><th>Row</th><th>Column 1 (Stability Test)</th><th>Column 2</th></tr></thead>
-          <tbody>
-            <tr><td><strong>s^3</strong></td><td>${a3.toFixed(2)}</td><td>${a1.toFixed(2)}</td></tr>
-            <tr><td><strong>s^2</strong></td><td>${a2.toFixed(2)}</td><td>${k.toFixed(2)}</td></tr>
-            <tr><td><strong>s^1</strong></td><td><strong>${isFinite(b1) ? b1.toFixed(2) : 'Zero Pivot'}</strong></td><td>0.00</td></tr>
-            <tr><td><strong>s^0</strong></td><td><strong>${c1.toFixed(2)}</strong></td><td>0.00</td></tr>
-          </tbody>
-        </table>
-        <div style="background:${bg};border:1px solid ${bd};padding:0.65rem 0.85rem;border-radius:8px;font-weight:700;font-size:0.9rem;">
-          Verdict: ${verdict}
+        <div class="table-wrap" style="margin-bottom:0.85rem;">
+          <table class="notes-table" style="max-width:560px;background:#FFFFFF;">
+            <thead><tr>${colHeaders}</tr></thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
         </div>
+        <div style="margin-bottom:0.5rem;">
+          <div style="font-size:0.84rem;font-weight:700;color:#0B3B60;margin-bottom:0.4rem;">Step-by-Step Mathematical Walkthrough:</div>
+          ${visibleStepsHtml}
+        </div>
+        ${noteHtml}
+        ${verdictHtml}
       `;
     }
 
-    [a3In, a2In, a1In, kIn].forEach(i => i.addEventListener('input', render));
+    el.querySelectorAll('[data-order]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        order = Number(btn.getAttribute('data-order'));
+        currentStep = getMaxSteps();
+        updateOrderButtons();
+        render();
+      });
+    });
+
+    el.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-preset');
+        if (p === 'ex4a') { order = 4; a4In.value = 1; a3In.value = 2; a2In.value = 3; a1In.value = 4; a0In.value = 5; }
+        else if (p === 'ex4s') { order = 4; a4In.value = 1; a3In.value = 6; a2In.value = 11; a1In.value = 6; a0In.value = 2; }
+        else if (p === 'ex3s') { order = 3; a3In.value = 1; a2In.value = 4; a1In.value = 6; a0In.value = 12; }
+        else if (p === 'ex3m') { order = 3; a3In.value = 1; a2In.value = 4; a1In.value = 6; a0In.value = 24; }
+        currentStep = 1; // start at Step 1 so lecturer/student can step through!
+        updateOrderButtons();
+        render();
+      });
+    });
+
+    el.querySelectorAll('[data-step-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-step-btn');
+        const maxSteps = getMaxSteps();
+        if (action === 'reset') currentStep = 1;
+        else if (action === 'prev') currentStep = Math.max(1, currentStep - 1);
+        else if (action === 'next') currentStep = Math.min(maxSteps, currentStep + 1);
+        else if (action === 'all') currentStep = maxSteps;
+        render();
+      });
+    });
+
+    [a4In, a3In, a2In, a1In, a0In].forEach(i => i.addEventListener('input', render));
+    updateOrderButtons();
     render();
   }
 

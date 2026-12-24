@@ -111,16 +111,118 @@
           <li><strong>Special Case (Entire Row of Zeros):</strong> Indicates symmetric roots (often on the jw-axis, i.e., Marginal Stability). Form the <em>Auxiliary Polynomial</em> from the row directly above, differentiate it with respect to <code>s</code>, and replace the zero row with those coefficients.</li>
         </ol>
 
-        <div style="display:grid;gap:0.85rem;margin-top:0.85rem;">
-          <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.85rem 1rem;font-size:0.9rem;line-height:1.6;">
-            <strong>Worked Example 4.1 (Finding Stable Gain Range K, v2026 Deck):</strong><br>
-            Characteristic equation: <code>s^3 + 3s^2 + 3s + (1 + K) = 0</code>.<br>
-            1. Routh Table rows: <code>s^3: [1, 3]</code>; <code>s^2: [3, 1+K]</code>.<br>
-            2. Row <code>s^1</code>: <code>b1 = [3*3 - 1*(1+K)] / 3 = (8 - K) / 3</code>.<br>
-            3. Row <code>s^0</code>: <code>c1 = 1 + K</code>.<br>
-            4. For all Column 1 entries positive: <code>(8 - K)/3 &gt; 0 &rarr; K &lt; 8</code> and <code>1 + K &gt; 0 &rarr; K &gt; -1</code>.<br>
-            5. Stable gain range: <strong><code>-1 &lt; K &lt; 8</code></strong> (at <code>K = 8</code>, system oscillates continuously at <code>w = sqrt(3) = 1.73 rad/s</code>).
+        <h3 style="margin-top:1.1rem;">How to Construct &amp; Fill In the Routh Table (Step-by-Step)</h3>
+        <p>Consider a general 4th-order characteristic equation: <code>a4*s^4 + a3*s^3 + a2*s^2 + a1*s + a0 = 0</code>. Follow these 4 steps to fill the table row by row:</p>
+        <div class="table-wrap" style="margin:0.75rem 0;">
+          <table class="notes-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th style="background:#E0F2FE;color:#0B3B60;">Column 1 (Sign Check)</th>
+                <th>Column 2</th>
+                <th>Column 3</th>
+                <th>How Each Row Is Filled</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>s^4</strong></td>
+                <td style="background:#F0F9FF;"><strong><code>a4</code></strong></td>
+                <td><code>a2</code></td>
+                <td><code>a0</code></td>
+                <td><strong>Step 1:</strong> Fill alternating coefficients starting from the highest power (<code>a4, a2, a0</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>s^3</strong></td>
+                <td style="background:#F0F9FF;"><strong><code>a3</code></strong></td>
+                <td><code>a1</code></td>
+                <td><code>0</code></td>
+                <td><strong>Step 2:</strong> Fill remaining alternating coefficients (<code>a3, a1</code>; pad empty cells with <code>0</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>s^2</strong></td>
+                <td style="background:#F0F9FF;"><strong><code>b1</code></strong></td>
+                <td><code>b2</code></td>
+                <td><code>0</code></td>
+                <td><strong>Step 3a:</strong> <code>b1 = (a3*a2 - a4*a1) / a3</code> &nbsp;|&nbsp; <code>b2 = (a3*a0 - a4*0) / a3 = a0</code></td>
+              </tr>
+              <tr>
+                <td><strong>s^1</strong></td>
+                <td style="background:#F0F9FF;"><strong><code>c1</code></strong></td>
+                <td><code>0</code></td>
+                <td><code>0</code></td>
+                <td><strong>Step 3b:</strong> <code>c1 = (b1*a1 - a3*b2) / b1</code> &nbsp;|&nbsp; <code>c2 = (b1*0 - a3*0) / b1 = 0</code></td>
+              </tr>
+              <tr>
+                <td><strong>s^0</strong></td>
+                <td style="background:#F0F9FF;"><strong><code>d1</code></strong></td>
+                <td><code>0</code></td>
+                <td><code>0</code></td>
+                <td><strong>Step 3c:</strong> <code>d1 = (c1*b2 - b1*0) / c1 = b2 = a0</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:8px;padding:0.75rem 1rem;margin-bottom:0.9rem;font-size:0.9rem;line-height:1.6;">
+          <strong>Memory Shortcut (Cross-Multiplication Rule):</strong> To find any new cell, multiply diagonally <strong>up-right from the pivot</strong> (Column 1 of the row directly above), subtract the reverse diagonal (Column 1 of two rows above times the cell above), then <strong>divide by the pivot</strong>:
+          <br><code>New Entry = [ (Pivot * Upper-Right) - (Top-Left * Lower-Right) ] / Pivot</code>
+        </div>
+
+        <div style="display:grid;gap:0.95rem;margin-top:0.85rem;">
+          <div style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;padding:0.95rem 1.05rem;font-size:0.9rem;line-height:1.65;">
+            <strong>Worked Example 4.1A (Complete 4th-Order Routh Table Step-by-Step):</strong><br>
+            Determine the stability and number of RHP poles for <code>s^4 + 2s^3 + 3s^2 + 4s + 5 = 0</code>.<br>
+            <em>Preliminary Check:</em> All coefficients (<code>1, 2, 3, 4, 5</code>) are present and positive, so we must build the Routh Table.
+            <div class="table-wrap" style="margin:0.65rem 0;">
+              <table class="notes-table" style="max-width:560px;background:#FFFFFF;">
+                <thead>
+                  <tr><th>Row</th><th style="background:#FEF3C7;color:#92400E;">Column 1 (Sign)</th><th>Column 2</th><th>Column 3</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>s^4</strong></td><td style="background:#FFFBEB;"><strong><code>+1</code></strong> (+)</td><td><code>3</code></td><td><code>5</code></td></tr>
+                  <tr><td><strong>s^3</strong></td><td style="background:#FFFBEB;"><strong><code>+2</code></strong> (+)</td><td><code>4</code></td><td><code>0</code></td></tr>
+                  <tr><td><strong>s^2</strong></td><td style="background:#FFFBEB;"><strong><code>+1</code></strong> (+)</td><td><code>5</code></td><td><code>0</code></td></tr>
+                  <tr><td><strong>s^1</strong></td><td style="background:#FEE2E2;color:#991B1B;"><strong><code>-6</code></strong> (-) &larr; Sign Change #1</td><td><code>0</code></td><td><code>0</code></td></tr>
+                  <tr><td><strong>s^0</strong></td><td style="background:#FEE2E2;color:#991B1B;"><strong><code>+5</code></strong> (+) &larr; Sign Change #2</td><td><code>0</code></td><td><code>0</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <strong>Step-by-Step Mathematical Calculations:</strong><br>
+            1. <strong>Row s^4:</strong> Alternating coefficients starting from s^4 &rarr; <code>[1, 3, 5]</code>.<br>
+            2. <strong>Row s^3:</strong> Remaining alternating coefficients &rarr; <code>[2, 4, 0]</code>.<br>
+            3. <strong>Row s^2:</strong><br>
+            &nbsp;&nbsp;&bull; <code>b1 = (2 * 3 - 1 * 4) / 2 = (6 - 4) / 2 = 2 / 2 = +1</code><br>
+            &nbsp;&nbsp;&bull; <code>b2 = (2 * 5 - 1 * 0) / 2 = 10 / 2 = +5</code><br>
+            4. <strong>Row s^1:</strong><br>
+            &nbsp;&nbsp;&bull; <code>c1 = (1 * 4 - 2 * 5) / 1 = (4 - 10) / 1 = -6</code><br>
+            &nbsp;&nbsp;&bull; <code>c2 = (1 * 0 - 2 * 0) / 1 = 0</code><br>
+            5. <strong>Row s^0:</strong><br>
+            &nbsp;&nbsp;&bull; <code>d1 = (-6 * 5 - 1 * 0) / (-6) = -30 / -6 = +5</code><br>
+            6. <strong>Column 1 Stability Verdict:</strong> Signs are <code>+1 &rarr; +2 &rarr; +1 &rarr; -6 &rarr; +5</code> (<strong>2 sign changes</strong>: <code>+1 to -6</code>, then <code>-6 to +5</code>). Therefore, the system is <strong>UNSTABLE with exactly 2 poles in the Right-Half Plane (RHP)</strong>.
           </div>
+
+          <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.95rem 1.05rem;font-size:0.9rem;line-height:1.65;">
+            <strong>Worked Example 4.1B (Finding Stable Gain Range K, v2026 Deck):</strong><br>
+            Find the range of gain <code>K</code> for stability of <code>s^3 + 3s^2 + 3s + (1 + K) = 0</code>.
+            <div class="table-wrap" style="margin:0.65rem 0;">
+              <table class="notes-table" style="max-width:460px;background:#FFFFFF;">
+                <thead>
+                  <tr><th>Row</th><th style="background:#E0F2FE;color:#0B3B60;">Column 1</th><th>Column 2</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>s^3</strong></td><td style="background:#F0F9FF;"><strong><code>1</code></strong></td><td><code>3</code></td></tr>
+                  <tr><td><strong>s^2</strong></td><td style="background:#F0F9FF;"><strong><code>3</code></strong></td><td><code>1 + K</code></td></tr>
+                  <tr><td><strong>s^1</strong></td><td style="background:#F0F9FF;"><strong><code>(8 - K) / 3</code></strong></td><td><code>0</code></td></tr>
+                  <tr><td><strong>s^0</strong></td><td style="background:#F0F9FF;"><strong><code>1 + K</code></strong></td><td><code>0</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            1. <strong>Row s^1 calculation:</strong> <code>b1 = [3*3 - 1*(1 + K)] / 3 = (9 - 1 - K) / 3 = (8 - K) / 3</code>.<br>
+            2. <strong>Row s^0 calculation:</strong> <code>c1 = [b1*(1 + K) - 3*0] / b1 = 1 + K</code>.<br>
+            3. <strong>Stability Conditions (All Column 1 entries &gt; 0):</strong> <code>(8 - K)/3 &gt; 0 &rarr; K &lt; 8</code> AND <code>1 + K &gt; 0 &rarr; K &gt; -1</code>.<br>
+            4. <strong>Result:</strong> Stable gain range is <strong><code>-1 &lt; K &lt; 8</code></strong> (at <code>K = 8</code>, Row s^1 becomes zero, giving Auxiliary Eq. <code>3s^2 + 9 = 0 &rarr; s = +/-j*sqrt(3)</code>, so the system oscillates continuously at <code>w = 1.73 rad/s</code>).
+          </div>
+
           <div style="background:#F0FDF4;border-left:4px solid #15803D;border-radius:8px;padding:0.85rem 1rem;font-size:0.9rem;line-height:1.6;">
             <strong>Worked Example 4.2 (2nd-Order Step Performance Specs, v2026 Deck):</strong><br>
             Given <code>G(s) = 25 / (s^2 + 3s + 25)</code>:<br>
