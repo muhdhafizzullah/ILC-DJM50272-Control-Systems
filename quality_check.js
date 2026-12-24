@@ -135,6 +135,15 @@ if (fs.existsSync(path.join(root, 'assets/js/api-client.js'))) {
 if (fs.existsSync(path.join(root, 'interactive_slides.html'))) {
   const slidesTxt = fs.readFileSync(path.join(root, 'interactive_slides.html'), 'utf8');
   check(slidesTxt.includes('pmm/djm50272/live/'), 'interactive_slides.html uses isolated pmm/djm50272/live/ MQTT topic');
+  const slidePdfs = [
+    'Materials/01-slide/DJM50272_Topic1_IntroductionToControlSystem.pdf',
+    'Materials/01-slide/DJM50272_Topic2_ControllerPrinciple.pdf',
+    'Materials/01-slide/DJM50272_Topic3_TransferFunction.pdf',
+    'Materials/01-slide/DJM50272_Topic4_StabilityPerformanceTest.pdf'
+  ];
+  for (const pdfRel of slidePdfs) {
+    check(slidesTxt.includes(pdfRel) && fs.existsSync(path.join(root, pdfRel)), `Live Slides PDF exists & linked: ${pdfRel}`);
+  }
 }
 if (fs.existsSync(path.join(root, 'assets/js/live-page-sync.js'))) {
   const lpsTxt = fs.readFileSync(path.join(root, 'assets/js/live-page-sync.js'), 'utf8');

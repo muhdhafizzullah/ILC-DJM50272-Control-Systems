@@ -27,4 +27,4 @@
 - [x] Portal & Management Pages (`login.html`, `lecturer_dashboard.html`, `student_analytics.html`, `my_achievements.html`, `interactive_slides.html`)
 - [x] Curriculum Pages (`index.html`, `topic1.html`, `topic2.html`, `topic3.html`, `topic4.html`, `glossary.html`)
 - [x] Interactive Control Systems Simulation Labs (`assets/js/sims/control-labs.js`: Open/Closed-Loop Disturbance, Block Diagram & Transfer Function / Mass-Spring-Damper & Thermal, 2nd-Order Step Response Plotter, Routh-Hurwitz Stability Checker, Live PID Controller Tuning Lab)
-- [ ] Add official slide PDFs to `Materials/01-slide/` when ready (excluded `*.pptx` and `Materials/02-ebook/` via `.gitignore`)
+- [x] Official v2026 slide PDFs added to `Materials/01-slide/` and linked in `interactive_slides.html` (T1: 55p, T2: 77p, T3: 65p, T4: 85p; `*.pptx` and `Materials/02-ebook/` excluded via `.gitignore`)
