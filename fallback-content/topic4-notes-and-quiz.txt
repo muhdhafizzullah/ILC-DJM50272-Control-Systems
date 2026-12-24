@@ -1,0 +1,20 @@
+DJM50272 - CONTROL SYSTEMS (POLITEKNIK MERLIMAU MELAKA)
+TOPIC 4.0: STABILITY AND PERFORMANCE TEST (OFFLINE REVISION SHEET)
+
+4.1 ROUTH-HURWITZ CRITERION & 2ND-ORDER STEP RESPONSE
+- BIBO Stable iff all roots of 1 + G(s)H(s) = 0 lie in the Left-Half s-Plane (LHP).
+- Routh-Hurwitz: Number of first-column sign changes = number of unstable RHP poles. Zero sign changes = Stable.
+- 2nd-Order Standard Form: G(s) = wn^2 / (s^2 + 2*zeta*wn*s + wn^2).
+  * zeta = 0: Undamped; 0 < zeta < 1: Underdamped; zeta = 1: Critically damped; zeta > 1: Overdamped.
+  * %OS = 100 * exp(-zeta*pi / sqrt(1 - zeta^2)); tp = pi / (wn*sqrt(1 - zeta^2)); ts (2%) = 4 / (zeta*wn).
+
+4.2 ROOT LOCUS CONSTRUCTION RULES
+- Branches start at open-loop poles (K = 0) and end at open-loop zeros (K -> infinity).
+- Real-axis locus lies to the left of an odd number of real poles + zeros.
+- Asymptote angles: (2q + 1)*180 / (n - m); Centroid: sigma_a = [Sum(poles) - Sum(zeros)] / (n - m).
+
+4.3 BODE PLOT, GAIN MARGIN & PHASE MARGIN
+- Magnitude: 20*log10|G(jw)| in dB; Phase: angle in degrees vs log frequency w (rad/s).
+- Gain Margin (GM): Measured at phase = -180 deg (w_pc).
+- Phase Margin (PM): 180 deg + Phase at magnitude = 0 dB (w_gc).
+- Stable minimum-phase system requires GM > 0 dB and PM > 0 deg.

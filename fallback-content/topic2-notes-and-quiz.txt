@@ -1,0 +1,27 @@
+DJM50272 - CONTROL SYSTEMS (POLITEKNIK MERLIMAU MELAKA)
+TOPIC 2.0: CONTROLLER PRINCIPLE (OFFLINE REVISION SHEET)
+
+2.1 LAGGING THEORY
+- Distance/Velocity Lag (Dead Time): L = d / v (seconds), where d = distance (m), v = velocity (m/s).
+- Transfer Lag: Exponential delay due to energy/mass storage capacity and resistance.
+
+2.2 ON/OFF (TWO-POSITION) CONTROL
+- Switches fully ON (100%) or fully OFF (0%). Causes continuous cycling around SP.
+- Differential Gap (Deadband): Neutral zone reducing relay/valve wear.
+
+2.3 PROPORTIONAL CONTROL (P)
+- Equation: p(t) = Kp * ep(t) + p0, where PB% = 100 / Kp.
+- Fast response, but leaves permanent steady-state offset under load changes.
+
+2.4 INTEGRAL CONTROL (I)
+- Equation: p(t) = Ki * Integral[ep(t) dt] + p(0), where Ki = 1 / Ti.
+- Eliminates steady-state offset completely, but slows response / adds overshoot.
+
+2.5 DERIVATIVE CONTROL (D)
+- Equation: p(t) = Kd * (d ep / dt).
+- Adds damping, reduces overshoot and settling time. Never used alone (zero output for constant error).
+
+2.6 COMPOSITE CONTROLLERS (PI, PD, PID)
+- PI: Fast + zero offset (flow/pressure loops).
+- PD: Fast + low overshoot (robotics/servos).
+- PID: p(t) = Kp*e + Ki*Integral(e dt) + Kd*(de/dt) + p0 (general thermal/process standard).

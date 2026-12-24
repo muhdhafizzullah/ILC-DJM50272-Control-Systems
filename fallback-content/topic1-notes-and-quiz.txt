@@ -1,0 +1,24 @@
+DJM50272 - CONTROL SYSTEMS (POLITEKNIK MERLIMAU MELAKA)
+TOPIC 1.0: INTRODUCTION TO CONTROL SYSTEM (OFFLINE REVISION SHEET)
+
+1.1 GENERAL TERMS IN PROCESS CONTROL
+- Process G(s): Physical plant being controlled (tank, boiler, CNC axis).
+- Process Variable (PV), c(t): Actual measured output variable.
+- Set Point (SP), r(t): Desired target value.
+- Error Signal, e(t) = r(t) - b(t): Drives controller corrective action.
+- Interference / Disturbance, d(t): Unwanted external load change.
+- Regulation vs. Servo: Regulation holds fixed SP; Servo tracks changing SP.
+
+1.2 BASIC PROCESS CONTROL ELEMENTS
+- Measurement Element (Sensor): Thermocouple, float/ultrasonic level transmitter.
+- Evaluation Element (Comparator & Controller): Computes error and control signal.
+- Control Element (Actuator): Pneumatic valve, electric heater, VFD pump.
+
+1.3 OPEN-LOOP VS CLOSED-LOOP BLOCK DIAGRAMS
+- Open-Loop: No feedback; low cost, inherently stable, poor disturbance rejection.
+- Closed-Loop (Negative Feedback): Feeds output back via H(s); high accuracy and disturbance rejection.
+- Positive Feedback: Amplifies error (used in oscillators, generally unstable in process control).
+
+QUICK SELF-CHECK
+Q1. Unity negative feedback SP = 80 deg C, PV = 74 deg C -> e(t) = +6 deg C.
+Q2. Timer toaster is Open-Loop; thermostatic heater is Closed-Loop.

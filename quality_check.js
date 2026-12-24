@@ -167,8 +167,12 @@ for (const sf of scanFiles) {
   }
 }
 
-// 8. Zero em-dash guardrail across all ILC HTML, JS, CSS & Docs
-const emDashFiles = [...htmlPages, ...jsFiles, 'assets/css/style.css', 'assets/css/components.css', 'GEMINI.md', 'HANDOFF.md'];
+// 8. Zero em-dash guardrail across all ILC HTML, JS, CSS, Docs & Fallback notes
+const fallbackFiles = [1, 2, 3, 4].map(t => `fallback-content/topic${t}-notes-and-quiz.txt`);
+for (const ff of fallbackFiles) {
+  check(fs.existsSync(path.join(root, ff)), `${ff} exists`);
+}
+const emDashFiles = [...htmlPages, ...jsFiles, ...fallbackFiles, 'assets/css/style.css', 'assets/css/components.css', 'GEMINI.md', 'HANDOFF.md', 'README.md'];
 for (const ef of emDashFiles) {
   const full = path.join(root, ef);
   if (!fs.existsSync(full)) continue;

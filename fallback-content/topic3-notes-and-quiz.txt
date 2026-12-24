@@ -1,0 +1,19 @@
+DJM50272 - CONTROL SYSTEMS (POLITEKNIK MERLIMAU MELAKA)
+TOPIC 3.0: TRANSFER FUNCTION (OFFLINE REVISION SHEET)
+
+3.1 LAPLACE TRANSFORM & TRANSFER FUNCTION
+- Transfer Function: G(s) = C(s) / R(s) assuming zero initial conditions.
+- Key Pairs: L{delta(t)} = 1; L{1} = 1/s; L{t} = 1/s^2; L{e^(-at)} = 1/(s+a); L{sin(wt)} = w/(s^2+w^2).
+- Mass-Spring-Damper: G(s) = X(s)/F(s) = 1 / (m*s^2 + b*s + k).
+- Inverse Laplace: Use Partial Fraction Expansion to recover c(t).
+
+3.2 BLOCK DIAGRAM REDUCTION RULES
+- Cascade (Series): G_eq = G1 * G2.
+- Parallel: G_eq = G1 +/- G2.
+- Negative Feedback: T(s) = G(s) / [1 + G(s)*H(s)].
+- Positive Feedback: T(s) = G(s) / [1 - G(s)*H(s)].
+
+3.3 SIGNAL FLOW GRAPH (SFG) & MASON GAIN FORMULA
+- T = (1 / Delta) * Sum[ Pk * Delta_k ].
+- Delta = 1 - (sum of individual loop gains) + (sum of products of 2 non-touching loops) - ...
+- Faster and less error-prone than block moves for complex multi-loop systems.

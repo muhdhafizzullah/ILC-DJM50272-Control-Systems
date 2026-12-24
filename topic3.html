@@ -66,6 +66,13 @@
         </table>
       </div>
       <p style="margin-top:0.75rem;"><strong>Inverse Laplace Transform:</strong> Uses <em>Partial Fraction Expansion</em> to break <code>C(s) = G(s)*R(s)</code> into standard table pairs and recover the exact time-domain response <code>c(t)</code>.</p>
+      <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.85rem 1rem;margin-top:0.75rem;font-size:0.9rem;line-height:1.6;">
+        <strong>Worked Example 3.1 (Mechanical Mass-Spring-Damper &amp; Inverse Laplace):</strong><br>
+        A mechanical suspension satisfies <code>m*x''(t) + b*x'(t) + k*x(t) = f(t)</code> with zero initial conditions.<br>
+        1. Take Laplace Transform: <code>(m*s^2 + b*s + k)*X(s) = F(s)</code> &rarr; Transfer Function <code>G(s) = X(s)/F(s) = 1 / (m*s^2 + b*s + k)</code>.<br>
+        2. <em>Inverse Laplace example:</em> Given <code>C(s) = 6 / [s*(s + 3)]</code>, expand by partial fractions: <code>C(s) = 2/s - 2/(s + 3)</code>.<br>
+        3. Apply standard pairs: <code>c(t) = 2 - 2*e^(-3t)</code> for <code>t &gt;= 0</code>.
+      </div>
     </section>
 
     <!-- Section 3.2 -->
@@ -143,7 +150,14 @@
           <text x="682" y="108" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">C(s)</text>
         </svg>
       </figure>
-      <p><strong>Comparison:</strong> Block Diagram Reduction is intuitive for simple single-loop physical systems, whereas Signal Flow Graphs with Mason Gain Formula are much faster and less error-prone for complex multi-loop interconnected networks.</p>
+      <div style="background:#F0FDF4;border-left:4px solid #15803D;border-radius:8px;padding:0.85rem 1rem;margin-top:0.75rem;font-size:0.9rem;line-height:1.6;">
+        <strong>Worked Example 3.2 (Mason Gain Formula):</strong> For Figure 3.1 above with <code>G1 = 5</code>, <code>G2 = 2</code>, and feedback <code>-H = -0.4</code>:<br>
+        1. Forward Path: <code>P1 = 1 * G1 * G2 * 1 = 5 * 2 = 10</code>.<br>
+        2. Individual Loop: <code>L1 = G1 * G2 * (-H) = 10 * (-0.4) = -4</code>.<br>
+        3. Determinant: <code>Delta = 1 - L1 = 1 - (-4) = 5</code>; Path Cofactor: <code>Delta_1 = 1</code> (loop touches P1).<br>
+        4. Overall Transfer Function: <code>T = (P1 * Delta_1) / Delta = 10 / 5 = 2.0</code>.
+      </div>
+      <p style="margin-top:0.75rem;"><strong>Comparison:</strong> Block Diagram Reduction is intuitive for simple single-loop physical systems, whereas Signal Flow Graphs with Mason Gain Formula are much faster and less error-prone for complex multi-loop interconnected networks.</p>
     </section>
 
     <!-- Paper-Work Auto-Checker -->
@@ -155,6 +169,11 @@
     <section class="content-card" style="margin-bottom:1.25rem;">
       <div id="quiz-container-3"></div>
     </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+      <a href="topic2.html" class="btn btn-secondary">&larr; Previous: Topic 2.0</a>
+      <a href="topic4.html" class="btn btn-primary">Next: Topic 4.0 Stability &amp; Performance &rarr;</a>
+    </div>
 
     <!-- Sources & Citations -->
     <section class="content-card card-sources">

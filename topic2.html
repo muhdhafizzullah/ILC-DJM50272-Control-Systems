@@ -52,6 +52,10 @@
           <code>L = d / v</code> (seconds), where <code>d</code> is distance (m) and <code>v</code> is velocity (m/s). No response occurs until <code>t = L</code>.</li>
         <li><strong>Transfer Lag (Capacity / Resistance Lag):</strong> Exponential delay caused by energy or mass storage capacity and flow resistance (e.g., thermal capacitance of a boiler wall or hydraulic tank filling).</li>
       </ul>
+      <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.85rem 1rem;margin-top:0.75rem;font-size:0.9rem;">
+        <strong>Worked Example 2.1 (Distance/Velocity Lag):</strong> Hot oil flows through a pipe at <code>v = 1.6 m/s</code>. The temperature sensor is installed <code>d = 12.8 m</code> downstream from the steam heater.<br>
+        <code>L = d / v = 12.8 / 1.6 = 8.0 seconds</code>. Any heater adjustment takes a full 8.0 seconds before the sensor detects any temperature change!
+      </div>
     </section>
 
     <!-- Section 2.2 -->
@@ -66,6 +70,7 @@
         <li><strong>Key Terms:</strong> <em>Set Point</em> (target value), <em>Average Value</em> (midpoint of oscillation), <em>Exceeded Increment Rate</em> (overshoot above SP due to process lag), and <em>Decrement Rate</em> (undershoot below SP).</li>
         <li><strong>Differential Gap (Deadband):</strong> A small neutral zone around the set point prevents rapid chattering and premature relay/valve wear.</li>
       </ul>
+      <div data-djm-lab="onoff-lag" style="margin-top:1rem;"></div>
     </section>
 
     <!-- Section 2.3 -->
@@ -79,6 +84,11 @@
         p(t) = Kp * ep(t) + p0 &nbsp;&nbsp;|&nbsp;&nbsp; Proportional Band (PB%) = (100 / Kp)%
       </div>
       <p>Where <code>Kp</code> is proportional gain, <code>ep(t)</code> is percentage error, and <code>p0</code> is controller output at zero error (bias, typically 50%). Increasing <code>Kp</code> speeds up response and reduces steady-state error, but <strong>P-only control cannot eliminate steady-state offset completely</strong> under a sustained load change, and excessive <code>Kp</code> induces instability.</p>
+      <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:0.8rem 1rem;margin-top:0.65rem;font-size:0.9rem;">
+        <strong>Worked Example 2.2 (Proportional Band &amp; Output):</strong> A temperature controller has Proportional Band <code>PB = 25%</code> and bias <code>p0 = 40%</code>. Find output <code>p</code> when error is <code>ep = +8%</code>.<br>
+        Step 1: <code>Kp = 100 / PB = 100 / 25 = 4.0</code>.<br>
+        Step 2: <code>p = Kp * ep + p0 = (4.0 * 8) + 40 = 32 + 40 = 72%</code> valve opening.
+      </div>
     </section>
 
     <!-- Section 2.4 -->
@@ -92,6 +102,10 @@
         p(t) = Ki * Integral[ ep(t) dt ] + p(0) &nbsp;&nbsp;where&nbsp;&nbsp; Ki = 1 / Ti
       </div>
       <p><strong>Key Characteristic:</strong> Integral action continues adjusting the actuator as long as any non-zero error persists, completely <strong>eliminating steady-state offset</strong>. However, pure Integral control is sluggish and can cause larger overshoot if <code>Ki</code> is too high.</p>
+      <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:0.8rem 1rem;margin-top:0.65rem;font-size:0.9rem;">
+        <strong>Worked Example 2.3 (Integral Action):</strong> An I-controller has <code>Ki = 0.4 s^-1</code> and initial output <code>p(0) = 35%</code>. If a constant step error <code>ep = 5%</code> lasts for <code>t = 6 s</code>, what is the new output?<br>
+        <code>p(6) = Ki * ep * t + p(0) = (0.4 * 5 * 6) + 35 = 12 + 35 = 47%</code>.
+      </div>
     </section>
 
     <!-- Section 2.5 -->
@@ -122,6 +136,20 @@
             <tr><td><strong>PI</strong></td><td><code>p(t) = Kp*e(t) + Ki*Integral(e dt) + p0</code></td><td>Fast P response + zero steady-state offset from I. Ideal for flow &amp; pressure loops with sensor noise.</td></tr>
             <tr><td><strong>PD</strong></td><td><code>p(t) = Kp*e(t) + Kd*(de/dt) + p0</code></td><td>Fast response with low overshoot and high damping. Common in robotic positioning &amp; servo actuators.</td></tr>
             <tr><td><strong>PID</strong></td><td><code>p(t) = Kp*e(t) + Ki*Integral(e dt) + Kd*(de/dt) + p0</code></td><td>Combines speed (P), zero steady-state error (I), and overshoot damping (D). Industry standard for thermal &amp; process loops.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:1rem;">Effect of Increasing Individual PID Gains</h3>
+      <div class="table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr><th>Parameter Increased</th><th>Rise Time</th><th>Overshoot</th><th>Settling Time</th><th>Steady-State Error</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Proportional (Kp)</strong></td><td>Decreases (Faster)</td><td>Increases</td><td>Small change</td><td>Decreases (never zero)</td></tr>
+            <tr><td><strong>Integral (Ki)</strong></td><td>Decreases</td><td>Increases</td><td>Increases</td><td><strong>Eliminates (Zero)</strong></td></tr>
+            <tr><td><strong>Derivative (Kd)</strong></td><td>Minor change</td><td><strong>Decreases</strong></td><td><strong>Decreases</strong></td><td>No effect</td></tr>
           </tbody>
         </table>
       </div>
@@ -160,7 +188,7 @@
         </svg>
       </figure>
 
-      <!-- Interactive Lab 2: PID Tuning -->
+      <!-- Interactive Lab 2.2: PID Tuning -->
       <div data-djm-lab="pid-tuning" style="margin-top:1.25rem;"></div>
     </section>
 
@@ -173,6 +201,11 @@
     <section class="content-card" style="margin-bottom:1.25rem;">
       <div id="quiz-container-2"></div>
     </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+      <a href="topic1.html" class="btn btn-secondary">&larr; Previous: Topic 1.0</a>
+      <a href="topic3.html" class="btn btn-primary">Next: Topic 3.0 Transfer Function &rarr;</a>
+    </div>
 
     <!-- Sources & Citations -->
     <section class="content-card card-sources">

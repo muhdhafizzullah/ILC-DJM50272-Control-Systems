@@ -74,6 +74,13 @@
         <li><strong>Asymptotes:</strong> Angles <code>theta = (2q + 1)*180 deg / (n - m)</code> intersecting the real axis at centroid <code>sigma_a = [Sum(poles) - Sum(zeros)] / (n - m)</code>.</li>
         <li><strong>Imaginary-Axis Crossing:</strong> Found using the Routh-Hurwitz table (row of zeros / auxiliary polynomial) to determine critical gain <code>K_crit</code> and oscillation frequency <code>w_osc</code>.</li>
       </ol>
+      <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.85rem 1rem;margin-top:0.75rem;font-size:0.9rem;line-height:1.6;">
+        <strong>Worked Example 4.1 (Root Locus Construction):</strong> Sketch the Root Locus for <code>G(s)H(s) = K / [s*(s + 2)*(s + 4)]</code>:<br>
+        1. Open-loop poles (<code>n = 3</code>): <code>p = 0, -2, -4</code>; Zeros (<code>m = 0</code>).<br>
+        2. Real-axis segments: between <code>0</code> and <code>-2</code> (1 pole to right), and to the left of <code>-4</code> (3 poles to right).<br>
+        3. Asymptote angles: <code>(2q + 1)*180 / 3 = +60 deg, -60 deg, 180 deg</code>; Centroid: <code>sigma_a = (0 - 2 - 4) / 3 = -2.0</code>.<br>
+        4. Characteristic Eq: <code>s^3 + 6s^2 + 8s + K = 0</code>. By Routh-Hurwitz, <code>K_crit = 6 * 8 = 48</code>, crossing jw-axis at <code>w = sqrt(8) = 2.83 rad/s</code>.
+      </div>
     </section>
 
     <!-- Section 4.3 -->
@@ -115,6 +122,9 @@
           <text x="560" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#B45309">w_pc (Phase Crossover)</text>
         </svg>
       </figure>
+
+      <!-- Interactive Lab 4.3: Live Bode Plot & Gain/Phase Margin Simulator -->
+      <div data-djm-lab="bode-plotter" style="margin-top:1.15rem;"></div>
     </section>
 
     <!-- Paper-Work Auto-Checker -->
@@ -126,6 +136,11 @@
     <section class="content-card" style="margin-bottom:1.25rem;">
       <div id="quiz-container-4"></div>
     </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+      <a href="topic3.html" class="btn btn-secondary">&larr; Previous: Topic 3.0</a>
+      <a href="my_achievements.html" class="btn btn-primary">View My Achievements &amp; Certificate &rarr;</a>
+    </div>
 
     <!-- Sources & Citations -->
     <section class="content-card card-sources">

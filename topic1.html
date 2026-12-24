@@ -181,6 +181,31 @@
         <li><strong>Automatic Control System Advantages:</strong> Higher accuracy, consistent quality, disturbance rejection, safer operation in hazardous environments. <strong>Disadvantages:</strong> Higher initial cost, sensor/tuning complexity, risk of instability if poorly tuned.</li>
       </ul>
 
+      <h3 style="margin-top:1.1rem;">Open-Loop vs. Closed-Loop Control Comparison</h3>
+      <div class="table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr><th>Criterion</th><th>Open-Loop Control System</th><th>Closed-Loop (Feedback) Control System</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Feedback Path</strong></td><td>None (output is not measured).</td><td>Present (sensor feeds output back to comparator).</td></tr>
+            <tr><td><strong>Disturbance Rejection</strong></td><td>Poor; external load changes directly corrupt output.</td><td>High; error signal automatically drives corrective action.</td></tr>
+            <tr><td><strong>Accuracy &amp; Calibration</strong></td><td>Depends entirely on initial calibration.</td><td>High accuracy even when plant parameters drift.</td></tr>
+            <tr><td><strong>Stability Risk</strong></td><td>Inherently stable if plant is stable.</td><td>Can become oscillatory or unstable if loop gain is too high.</td></tr>
+            <tr><td><strong>Cost &amp; Maintenance</strong></td><td>Lower cost, simpler wiring and hardware.</td><td>Higher cost due to sensors, transmitters, and tuning.</td></tr>
+            <tr><td><strong>Mechanical Examples</strong></td><td>Timer toaster, open-loop stepper motor, fixed-time traffic light.</td><td>Boiler temperature controller, tank level loop, CNC servo axis.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.9rem 1rem;margin-top:1rem;">
+        <strong>Worked Example 1.1 (Heat Exchanger Temperature Control Loop):</strong><br>
+        A steam-heated water tank must maintain outlet water at <code>r(t) = 65 deg C</code>. Suddenly, cold make-up water enters the tank (disturbance <code>d(t)</code>), dropping the thermocouple reading to <code>c(t) = 59 deg C</code>.<br>
+        1. <strong>Measurement Element:</strong> Thermocouple + transmitter detects <code>59 deg C</code>.<br>
+        2. <strong>Evaluation Element:</strong> Summing junction computes error <code>e(t) = r(t) - c(t) = 65 - 59 = +6 deg C</code>.<br>
+        3. <strong>Control Element:</strong> Controller opens the pneumatic steam valve wider until <code>c(t)</code> returns to <code>65 deg C</code> and <code>e(t) -&gt; 0</code>.
+      </div>
+
       <!-- Interactive Simulation Lab 1 -->
       <div data-djm-lab="loop-disturbance" style="margin-top:1.25rem;"></div>
     </section>
@@ -194,6 +219,11 @@
     <section class="content-card" style="margin-bottom:1.25rem;">
       <div id="quiz-container-1"></div>
     </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+      <a href="index.html" class="btn btn-secondary">Back to Course Home</a>
+      <a href="topic2.html" class="btn btn-primary">Next: Topic 2.0 Controller Principle &rarr;</a>
+    </div>
 
     <!-- Sources & Citations -->
     <section class="content-card card-sources">
