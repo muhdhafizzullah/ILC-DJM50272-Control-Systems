@@ -28,3 +28,5 @@
 - [x] Curriculum Pages (`index.html`, `topic1.html`, `topic2.html`, `topic3.html`, `topic4.html`, `glossary.html`)
 - [x] Interactive Control Systems Simulation Labs (`assets/js/sims/control-labs.js`: Open/Closed-Loop Disturbance, Block Diagram & Transfer Function / Mass-Spring-Damper & Thermal, 2nd-Order Step Response Plotter, Routh-Hurwitz Stability Checker, Live PID Controller Tuning Lab)
 - [x] Official v2026 slide PDFs added to `Materials/01-slide/` and linked in `interactive_slides.html` (T1: 55p, T2: 77p, T3: 65p, T4: 85p; `*.pptx` and `Materials/02-ebook/` excluded via `.gitignore`)
+- [x] Standalone Interactive Teaching Simulator (`pid_simulator.html`, 100% static single-file bundle with `?view=` deep links) embedded across all 4 topics and Home (`index.html`, `topic1.html?view=open-vs-closed`, `topic2.html?view=closed-loop-pid`, `topic3.html?view=first-vs-second`, `topic4.html?view=root-locus` & `view=bode-plot`) with Fullscreen Projector / Tablet mode links
+
