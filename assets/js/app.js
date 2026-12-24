@@ -763,4 +763,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resizeCanvases();
   })();
+
+  // Seamless auto-height for embedded Interactive Teaching Simulator iframes (no inner scrollbar)
+  window.addEventListener('message', (e) => {
+    if (!e.data || e.data.type !== 'DJM50272_SIM_HEIGHT') return;
+    const nextHeight = Number(e.data.height);
+    if (!Number.isFinite(nextHeight) || nextHeight < 200) return;
+    document.querySelectorAll('iframe[src*="pid_simulator.html"]').forEach((frame) => {
+      if (frame.contentWindow === e.source) {
+        frame.style.height = (nextHeight + 4) + 'px';
+      }
+    });
+  });
 });
+
