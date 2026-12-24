@@ -68,9 +68,25 @@
         <span class="badge badge-info">Topic 2.0 | CLO1 (C4) &amp; CLO2 (P4) | 20.0 Hours SLT | 77 Official Lecture Slides</span>
         <h1 style="margin:0.45rem 0 0.5rem;">2.0 Controller Principle</h1>
         <p>Topic 2 is the heart of industrial process engineering (20.0h SLT). You will master why physical processes suffer from <strong>Lagging</strong>, why simple <strong>ON/OFF</strong> switches oscillate, and how engineers combine <strong>Proportional (P)</strong>, <strong>Integral (I)</strong>, and <strong>Derivative (D)</strong> actions to achieve fast, accurate, zero-offset control.</p>
-        <div style="background:#FFF8E6;border-left:4px solid #E1AB37;border-radius:8px;padding:0.9rem 1.05rem;margin-top:0.75rem;">
-          <strong>Before We Start (Engineering Hook):</strong><br>
-          Imagine driving a car toward a red traffic light. If you could ONLY slam the accelerator 100% ON or brake 100% OFF, passengers would fly out of their seats! Smooth control requires adjusting effort based on <strong>how far away</strong> you are (Proportional), <strong>how long</strong> you have been off target (Integral), and <strong>how fast</strong> the gap is closing (Derivative).
+        <div style="background:#FFF8E6;border-left:4px solid #E1AB37;border-radius:10px;padding:1rem 1.1rem;margin-top:0.75rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;align-items:center;">
+          <div>
+            <strong>Before We Start (Engineering Hook):</strong><br>
+            Imagine driving a car toward a red traffic light. If you could ONLY slam the accelerator 100% ON or brake 100% OFF, passengers would fly out of their seats! Smooth control requires adjusting effort based on <strong>how far away</strong> you are (Proportional), <strong>how long</strong> you have been off target (Integral), and <strong>how fast</strong> the gap is closing (Derivative).
+            <ul style="margin:0.6rem 0 0;padding-left:1.15rem;font-size:0.88rem;line-height:1.55;color:#334155;">
+              <li><strong>ON/OFF:</strong> Full gas or full brake (jerky oscillation).</li>
+              <li><strong>P (Present):</strong> Press pedal based on distance to the stop line.</li>
+              <li><strong>I (Past):</strong> Add gentle push if rolling too slowly to reach the line.</li>
+              <li><strong>D (Future):</strong> Ease off early when approaching too fast to prevent overshoot.</li>
+            </ul>
+          </div>
+          <div>
+            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px;border:1px solid #E2E8F0;background:#0F172A;">
+              <iframe src="https://www.youtube.com/embed/VXibRrebgqo" title="On/Off and PID Control Explained with a Simple Car Analogy (ACC Automation)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+            </div>
+            <div style="font-size:0.78rem;color:#64748B;margin-top:0.35rem;text-align:center;">
+              <strong>Short Video Companion:</strong> ON/OFF vs. PID Control Explained with a Simple Car Analogy (ACC Automation).
+            </div>
+          </div>
         </div>
 
         <figure class="hero-infographic">
