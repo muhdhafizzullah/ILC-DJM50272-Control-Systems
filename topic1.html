@@ -53,6 +53,8 @@
         <li><a href="#t1-1">1.1 General Process Control Terms</a></li>
         <li><a href="#t1-2">1.2 Basic Control Elements</a></li>
         <li><a href="#t1-3">1.3 Block Diagrams &amp; Feedback</a></li>
+        <li><a href="#t1-industry">Industry 4.0 &amp; Career Exposure</a></li>
+        <li><a href="#t1-video">Curated YouTube Lectures</a></li>
         <li><a href="#t1-exam">Exam-Style Worked Examples</a></li>
         <li><a href="#t1-lab">Interactive Disturbance Lab</a></li>
         <li><a href="#t1-tutorial">Tutorial Practice &amp; Auto-Checker</a></li>
@@ -71,6 +73,11 @@
           <strong>Before We Start (Engineering Hook):</strong><br>
           Why does your air conditioner not just blast freezing air non-stop until you walk over and turn it off yourself? Inside the unit, a sensor continuously checks room temperature, compares it against the temperature you selected, and decides whether to run the compressor or rest. Every control system, from a home thermostat to a Mars rover, follows one universal pattern: <strong>Measure &rarr; Compare &rarr; Correct</strong>.
         </div>
+
+        <figure class="hero-infographic">
+          <img src="assets/img/topic1-control-loop.jpg" alt="Smart Industrial Process Control System showing thermal mixing tank, level and temperature transmitters, 4-20 mA feedback loop, PLC controller panel, and pneumatic control valve">
+          <figcaption><strong>Visual Overview 1.0:</strong> Real industrial closed-loop architecture in a modern plant. Notice how the Level Transmitter (LT) and Temperature Transmitter (TT) send 4-20 mA Process Variable (PV) signals to the PLC/HMI panel, which compares PV against Setpoint (SP) and commands the Pneumatic Control Valve (FCV). <em>(Click image to zoom.)</em></figcaption>
+        </figure>
       </section>
 
       <!-- 5 Real-World Applications -->
@@ -293,21 +300,77 @@
         </ul>
       </section>
 
+      <!-- Modern Industry 4.0 & Career Readiness Exposure -->
+      <section class="content-card" id="t1-industry" style="margin-bottom:1.25rem;">
+        <h2>Modern Industry 4.0 &amp; Mechanical Engineering Career Exposure</h2>
+        <p>Before graduating as a Diploma in Mechanical Engineering technologist, it is vital to see how these exact Topic 1 fundamentals power modern factories, electric vehicles, and automated infrastructure:</p>
+        <div class="industry-grid">
+          <div class="industry-card">
+            <h4>Smart Factory PLC &amp; SCADA Loops</h4>
+            <p>Modern Malaysian manufacturing plants (petrochemical, palm oil refining, food &amp; beverage) use 4-20 mA transmitters wired to Siemens/Allen-Bradley PLCs and SCADA rooms, running hundreds of closed-loop level, flow, and pressure regulators simultaneously.</p>
+          </div>
+          <div class="industry-card">
+            <h4>EV Battery Thermal Management (BTMS)</h4>
+            <p>Electric vehicles use closed-loop coolant pumps, electric valves, and thermistor arrays to hold lithium-ion battery packs strictly between 20 deg C and 40 deg C during fast charging and uphill driving.</p>
+          </div>
+          <div class="industry-card">
+            <h4>Autonomous Vehicles &amp; ADAS</h4>
+            <p>Adaptive Cruise Control (ACC) and Lane-Keeping Assist are multi-variable servo loops using radar/LiDAR sensors to regulate following distance and steering angle automatically in real time.</p>
+          </div>
+          <div class="industry-card">
+            <h4>Smart Building HVAC &amp; Green Energy</h4>
+            <p>Commercial chillers and Variable Frequency Drive (VFD) fans continuously modulate chilled-water flow and airflow based on CO2 and temperature feedback, cutting building electricity usage by up to 35%.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated YouTube Lectures -->
+      <section class="content-card" id="t1-video" style="margin-bottom:1.25rem;">
+        <h2>Curated YouTube Video Lectures (Visual Reinforcement)</h2>
+        <p>Watch these concise engineering visual explanations to strengthen your intuition of open-loop vs. closed-loop feedback systems:</p>
+        <div class="video-grid">
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/O-OqgFE9SD4" title="Control Systems Lectures - Closed Loop Control by Brian Douglas" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>Closed-Loop Control Systems (Brian Douglas)</h4>
+              <p>Explains why feedback loops beat open-loop designs when facing real-world disturbances and plant uncertainty.</p>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/FurC2unHeXI" title="Open-Loop Control Systems | MATLAB Tech Talks" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>Understanding Open-Loop Control (MATLAB Tech Talks)</h4>
+              <p>Visual comparison showing when open-loop control is sufficient and exactly where it fails without a sensor.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Exam-Style Worked Examples -->
       <section class="content-card" id="t1-exam" style="margin-bottom:1.25rem;">
         <h2>Exam-Style Worked Examples (Aligned with v2026 Lecture Deck)</h2>
         <div style="display:grid;gap:0.9rem;">
-          <div style="background:#EFF6FF;border-left:4px solid #0284C7;border-radius:8px;padding:0.9rem 1.05rem;">
+          <div class="worked-box">
             <strong>Example E1 (Refrigeration System Classification):</strong> A domestic refrigerator maintains an interior temperature of <code>4 deg C</code>.<br>
             <strong>Solution:</strong> Process Variable = interior air temperature; Set Point = <code>4 deg C</code>; Measurement Element = thermistor/thermostat sensor; Control Element = compressor motor; Disturbance = opening the refrigerator door or placing warm food inside; Loop Type = <strong>Closed-Loop Negative Feedback (Regulation)</strong>.
           </div>
-          <div style="background:#F0FDF4;border-left:4px solid #15803D;border-radius:8px;padding:0.9rem 1.05rem;">
+          <div class="worked-box green">
             <strong>Example E2 (Cruise Control Block Diagram Signal Tracing):</strong> Desired speed <code>R(s) = 100 km/h</code> enters a negative-feedback summing junction. When climbing a hill, wheel speed drops to <code>92 km/h</code>.<br>
             <strong>Solution:</strong> Error signal <code>e(t) = 100 - 92 = +8 km/h</code>. Because error is positive, the ECU Controller commands the Throttle Actuator to inject more fuel, increasing engine torque until actual speed returns to <code>100 km/h</code>.
           </div>
-          <div style="background:#FFF8E6;border-left:4px solid #D97706;border-radius:8px;padding:0.9rem 1.05rem;">
+          <div class="worked-box amber">
             <strong>Example E3 (Basic Solar Water Heater):</strong> A passive rooftop solar water heater has no thermostat and simply heats water according to sunlight intensity.<br>
             <strong>Solution:</strong> No temperature sensor measures the output to adjust heating; therefore it is an <strong>Open-Loop System</strong>. On cloudy days (disturbance), water stays lukewarm with zero automatic correction.
+          </div>
+          <div class="worked-box">
+            <strong>Example E4 (Numerical Negative vs. Positive Feedback Comparison):</strong> A DC motor speed control system has forward gain <code>G = 8</code> and sensor gain <code>H = 0.25</code>. Calculate the overall closed-loop gain <code>T</code> for (a) Negative Feedback and (b) Positive Feedback.<br>
+            <strong>Solution:</strong><br>
+            (a) Negative Feedback: <code>T_neg = G / (1 + G*H) = 8 / (1 + 8*0.25) = 8 / (1 + 2) = 8 / 3 = 2.667</code> (controlled, stable gain).<br>
+            (b) Positive Feedback: <code>T_pos = G / (1 - G*H) = 8 / (1 - 2) = -8.0</code> (sign reversal and runaway instability!).
           </div>
         </div>
       </section>

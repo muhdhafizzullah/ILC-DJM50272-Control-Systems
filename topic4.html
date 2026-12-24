@@ -52,6 +52,8 @@
         <li><a href="#t4-1">4.1 Routh-Hurwitz &amp; 2nd-Order</a></li>
         <li><a href="#t4-2">4.2 Root Locus Construction</a></li>
         <li><a href="#t4-3">4.3 Bode Plot, GM &amp; PM</a></li>
+        <li><a href="#t4-industry">Modern Stability &amp; Career Exposure</a></li>
+        <li><a href="#t4-video">Curated YouTube Lectures</a></li>
         <li><a href="#t4-tutorial">Tutorials &amp; Auto-Checker</a></li>
         <li><a href="#t4-quiz">Topic 4 Knowledge Quiz</a></li>
       </ul>
@@ -67,6 +69,11 @@
           <strong>High-Stakes Mechanical &amp; Aerospace Applications (v2026 Deck):</strong><br>
           Unstable control loops destroy hardware: <strong>Aircraft Autopilots</strong>, <strong>Power Grid Frequency Loops</strong>, <strong>Autonomous Vehicles</strong>, <strong>UAV Drone Flight Stabilization</strong>, and <strong>Industrial Robotic Arms</strong> all rely on Routh-Hurwitz, Root Locus, and Bode margins to guarantee stability BEFORE power is ever switched on.
         </div>
+
+        <figure class="hero-infographic">
+          <img src="assets/img/topic4-stability-modern.jpg" alt="Control System Stability in Industry 4.0 showing autonomous UAV drone and electric vehicle chassis linked to s-Plane Stability Map, Root Locus Analysis, and Bode Gain and Phase Margins">
+          <figcaption><strong>Visual Overview 4.0:</strong> How Industry 4.0 autonomous drones and EV yaw-stability systems combine all three Topic 4 tools (s-Plane / Routh-Hurwitz, Root Locus, and Bode Gain/Phase Margins) to verify safe operation across every operating speed and payload. <em>(Click image to zoom.)</em></figcaption>
+        </figure>
       </section>
 
       <!-- Section 4.1 -->
@@ -208,6 +215,59 @@
         </figure>
 
         <div data-djm-lab="bode-plotter" style="margin-top:1.15rem;"></div>
+      </section>
+
+      <!-- Modern Industry 4.0 Stability Applications -->
+      <section class="content-card" id="t4-industry" style="margin-bottom:1.25rem;">
+        <h2>Modern Industry 4.0 &amp; Career-Ready Stability Engineering</h2>
+        <div class="industry-grid">
+          <div class="industry-card">
+            <h4>Autonomous UAV &amp; Aerospace Fly-by-Wire</h4>
+            <p>Flight control engineers verify at least 6 dB Gain Margin and 45 deg Phase Margin on Bode plots across all airspeeds so wind gusts never trigger structural flutter or pilot-induced oscillation.</p>
+          </div>
+          <div class="industry-card">
+            <h4>EV Electronic Stability Control (ESC)</h4>
+            <p>Modern electric vehicles use yaw-rate feedback and differential wheel braking; Root Locus analysis guarantees chassis poles remain strictly in the Left-Half Plane on wet or slippery roads.</p>
+          </div>
+          <div class="industry-card">
+            <h4>Smart Power Grids &amp; Renewable Inverters</h4>
+            <p>Solar and wind grid-tied inverters must maintain strict phase margins at 50 Hz; negative phase margin causes grid-wide frequency oscillations and cascading blackouts.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated YouTube Lectures -->
+      <section class="content-card" id="t4-video" style="margin-bottom:1.25rem;">
+        <h2>Curated YouTube Video Lectures (Routh-Hurwitz, Root Locus &amp; Bode)</h2>
+        <div class="video-grid">
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/WBCZBOB3LCA" title="Routh-Hurwitz Criterion, An Introduction by Brian Douglas" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>Routh-Hurwitz Criterion (Brian Douglas)</h4>
+              <p>Step-by-step walkthrough of building the Routh Array and counting first-column sign changes.</p>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/CRvVDoQJjYI" title="The Root Locus Method - Introduction by Brian Douglas" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>The Root Locus Method (Brian Douglas)</h4>
+              <p>Visualizes how closed-loop poles migrate in the s-plane as loop gain K increases.</p>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/_eh1conN6YM" title="Control System Lectures - Bode Plots, Introduction by Brian Douglas" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>Bode Plots &amp; Stability Margins (Brian Douglas)</h4>
+              <p>Explains logarithmic magnitude (dB) and phase (deg) curves and how to read Gain &amp; Phase Margin.</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Tutorials & Auto-Checker -->

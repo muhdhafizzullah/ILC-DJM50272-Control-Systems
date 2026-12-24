@@ -55,6 +55,8 @@
         <li><a href="#t2-4">2.4 Integral Control (I)</a></li>
         <li><a href="#t2-5">2.5 Derivative Control (D)</a></li>
         <li><a href="#t2-6">2.6 Composite PI, PD, PID &amp; Lab</a></li>
+        <li><a href="#t2-tuning">Industrial PID Tuning (Ziegler-Nichols)</a></li>
+        <li><a href="#t2-video">Curated YouTube Lectures</a></li>
         <li><a href="#t2-tutorial">Tutorials &amp; Auto-Checker</a></li>
         <li><a href="#t2-quiz">Topic 2 Knowledge Quiz</a></li>
       </ul>
@@ -70,6 +72,11 @@
           <strong>Before We Start (Engineering Hook):</strong><br>
           Imagine driving a car toward a red traffic light. If you could ONLY slam the accelerator 100% ON or brake 100% OFF, passengers would fly out of their seats! Smooth control requires adjusting effort based on <strong>how far away</strong> you are (Proportional), <strong>how long</strong> you have been off target (Integral), and <strong>how fast</strong> the gap is closing (Derivative).
         </div>
+
+        <figure class="hero-infographic">
+          <img src="assets/img/topic2-pid-industry.jpg" alt="Industrial PID Controller HMI Dashboard regulating a 6-axis CNC robotic arm and industrial heat exchanger furnace with live step and PID tuning response curves">
+          <figcaption><strong>Visual Overview 2.0:</strong> Over 90% of industrial control loops worldwide run on PI or PID algorithms, ranging from 6-axis CNC robotic assembly arms (fast servo PD/PID) to industrial heat exchanger furnaces (thermal PID with lag compensation). <em>(Click image to zoom.)</em></figcaption>
+        </figure>
       </section>
 
       <!-- Section 2.1 -->
@@ -317,6 +324,74 @@
         </div>
 
         <div data-djm-lab="pid-tuning" style="margin-top:1.25rem;"></div>
+      </section>
+
+      <!-- Industrial PID Tuning & Modern Industry 4.0 Applications -->
+      <section class="content-card" id="t2-tuning" style="margin-bottom:1.25rem;">
+        <h2>Industrial PID Tuning (Ziegler-Nichols) &amp; Real-World Engineering Exposure</h2>
+        <p>In real factories, engineers rarely guess <code>Kp</code>, <code>Ti</code>, and <code>Td</code> blindly. One of the most famous field methods you will encounter in industry is the <strong>Ziegler-Nichols Closed-Loop Ultimate Gain Method</strong>:</p>
+        <ol style="line-height:1.7;">
+          <li>Turn off Integral (<code>Ki = 0</code>) and Derivative (<code>Kd = 0</code>) so the loop runs in pure Proportional mode.</li>
+          <li>Slowly increase <code>Kp</code> until the process output oscillates with a steady, constant amplitude (marginal stability).</li>
+          <li>Record this <strong>Ultimate Gain (<code>Ku</code>)</strong> and measure the oscillation period as the <strong>Ultimate Period (<code>Pu</code>)</strong> in seconds, then apply the tuning table below:</li>
+        </ol>
+        <div class="table-wrap">
+          <table class="notes-table">
+            <thead>
+              <tr><th>Controller Mode</th><th>Proportional Gain (Kp)</th><th>Integral Time (Ti)</th><th>Derivative Time (Td)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>P Only</strong></td><td><code>0.50 * Ku</code></td><td>-</td><td>-</td></tr>
+              <tr><td><strong>PI</strong></td><td><code>0.45 * Ku</code></td><td><code>Pu / 1.2</code></td><td>-</td></tr>
+              <tr><td><strong>PID</strong></td><td><code>0.60 * Ku</code></td><td><code>0.50 * Pu</code></td><td><code>0.125 * Pu</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="worked-box green">
+          <strong>Worked Example 2.6 (Ziegler-Nichols Field Tuning):</strong> During commissioning of a boiler temperature loop, sustained steady oscillation occurs at <code>Ku = 10</code> with period <code>Pu = 16 s</code>. Find the recommended PID settings.<br>
+          <strong>Solution:</strong> <code>Kp = 0.60 * 10 = 6.0</code> | <code>Ti = 0.50 * 16 = 8.0 s</code> | <code>Td = 0.125 * 16 = 2.0 s</code>.
+        </div>
+        <p><strong>Two Practical Industrial Pitfalls Every Graduate Must Know:</strong> (1) <strong>Integral Windup</strong> happens when an actuator hits 100% saturation while error remains non-zero, causing the integral sum to grow huge and produce massive overshoot later (solved via <em>anti-windup clamping</em>). (2) <strong>Derivative Kick</strong> occurs when an operator suddenly changes Set Point, creating an infinite spike in <code>de/dt</code> (solved by taking derivative on measurement <code>-d(PV)/dt</code> instead of error).</p>
+
+        <div class="industry-grid">
+          <div class="industry-card">
+            <h4>6-Axis CNC &amp; Industrial Robotics</h4>
+            <p>Each servo motor joint runs nested cascaded PID loops (position &rarr; velocity &rarr; current) at 1-10 kHz to hold machining tolerances within +/-0.01 mm.</p>
+          </div>
+          <div class="industry-card">
+            <h4>Drone (UAV) Flight Controllers</h4>
+            <p>Quadcopters execute three simultaneous PID loops (Roll, Pitch, Yaw) at 400+ Hz using MEMS gyroscope feedback to hover rock-steady even in gusty crosswinds.</p>
+          </div>
+          <div class="industry-card">
+            <h4>Oil &amp; Gas Boiler Cascade PID</h4>
+            <p>Refineries pair a fast inner flow PI loop with a slower outer temperature PID loop to reject steam supply pressure fluctuations before they disturb product quality.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated YouTube Lectures -->
+      <section class="content-card" id="t2-video" style="margin-bottom:1.25rem;">
+        <h2>Curated YouTube Video Lectures (PID Control &amp; Tuning)</h2>
+        <div class="video-grid">
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/wkfEZmsQqiA" title="What Is PID Control? | Understanding PID Control, Part 1 (MATLAB)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>What Is PID Control? (MATLAB Tech Talks)</h4>
+              <p>Intuitive visual breakdown of how Proportional, Integral, and Derivative paths work together in real hardware.</p>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/sFOEsA0Irjs" title="A PID Tuning Guide | Understanding PID Control, Part 4 (MATLAB)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>Practical PID Tuning Guide (MATLAB Tech Talks)</h4>
+              <p>Step-by-step guide to tuning Kp, Ki, and Kd for fast rise time, low overshoot, and zero steady-state error.</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Tutorials & Auto-Checker -->

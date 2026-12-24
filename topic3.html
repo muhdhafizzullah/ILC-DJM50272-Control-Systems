@@ -52,6 +52,8 @@
         <li><a href="#t3-1">3.1 Laplace &amp; Inverse Laplace</a></li>
         <li><a href="#t3-2">3.2 Block Diagram Reduction</a></li>
         <li><a href="#t3-3">3.3 Signal Flow Graph &amp; Mason</a></li>
+        <li><a href="#t3-industry">Multi-Domain Modeling &amp; Digital Twins</a></li>
+        <li><a href="#t3-video">Curated YouTube Lectures</a></li>
         <li><a href="#t3-tutorial">Tutorials &amp; Auto-Checker</a></li>
         <li><a href="#t3-quiz">Topic 3 Knowledge Quiz</a></li>
       </ul>
@@ -67,6 +69,11 @@
           <strong>Before We Start (Engineering Hook):</strong><br>
           Solving coupled 3rd-order differential equations directly in the time domain is painful and slow. The <strong>Laplace Transform</strong> acts like a mathematical translator: it converts calculus (derivatives &amp; integrals) into simple high-school algebra (multiplication &amp; division by <code>s</code>), lets you combine subsystems effortlessly, and translates the final answer back into time!
         </div>
+
+        <figure class="hero-infographic">
+          <img src="assets/img/topic3-transfer-function.jpg" alt="Physical-to-Mathematical Modeling infographic showing car suspension mass-spring-damper and DC servo motor transformed via Laplace Transform into Transfer Function G(s) and Signal Flow Graph">
+          <figcaption><strong>Visual Overview 3.0:</strong> From hardware to mathematics: Newton's Law (car suspension) and Kirchhoff's Law (DC servo motor) map directly through the Laplace Transform into reusable Transfer Function blocks <code>G(s)</code> and Signal Flow Graphs. <em>(Click image to zoom.)</em></figcaption>
+        </figure>
       </section>
 
       <!-- Section 3.1 -->
@@ -228,6 +235,60 @@
               <tr><td><strong>Error Risk</strong></td><td>High on complex diagrams due to sign/move mistakes</td><td>Low once forward paths and loops are listed systematically</td></tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- Multi-Domain Analogies & Modern Digital Twin Exposure -->
+      <section class="content-card" id="t3-industry" style="margin-bottom:1.25rem;">
+        <h2>Cross-Domain Engineering Analogies &amp; Industry 4.0 Digital Twins</h2>
+        <p>One of the most powerful insights in control engineering (Bolton, 2019; Nise, 2020) is that <strong>mechanical, electrical, thermal, and fluid systems obey identical differential equations and transfer functions</strong>:</p>
+        <div class="table-wrap">
+          <table class="notes-table">
+            <thead>
+              <tr><th>Domain</th><th>Effort / Force</th><th>Flow / Velocity</th><th>Energy Storage (Inertia)</th><th>Dissipation (Resistance)</th><th>Energy Storage (Compliance)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Mechanical (Translational)</strong></td><td>Force <code>F</code></td><td>Velocity <code>v</code></td><td>Mass <code>m</code></td><td>Viscous Damper <code>b</code></td><td>Spring <code>1/k</code></td></tr>
+              <tr><td><strong>Electrical (RLC)</strong></td><td>Voltage <code>V</code></td><td>Current <code>i</code></td><td>Inductor <code>L</code></td><td>Resistor <code>R</code></td><td>Capacitor <code>C</code></td></tr>
+              <tr><td><strong>Thermal</strong></td><td>Temperature <code>T</code></td><td>Heat Flow <code>q</code></td><td>-</td><td>Thermal Resistance <code>R_th</code></td><td>Thermal Capacitance <code>C_th</code></td></tr>
+              <tr><td><strong>Hydraulic / Fluid</strong></td><td>Pressure <code>P</code></td><td>Flow Rate <code>Q</code></td><td>Fluid Inertance <code>I</code></td><td>Valve Resistance <code>R_f</code></td><td>Tank Capacitance <code>C_f</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="industry-grid">
+          <div class="industry-card">
+            <h4>MATLAB / Simulink Model-Based Design</h4>
+            <p>Automotive and aerospace companies build exact block-diagram Transfer Function models in Simulink to test active suspension and engine ECUs virtually before cutting a single piece of metal.</p>
+          </div>
+          <div class="industry-card">
+            <h4>Industry 4.0 Digital Twins</h4>
+            <p>Smart factories run real-time Transfer Function models alongside physical turbines and boilers; when real sensor output diverges from the mathematical model, predictive maintenance flags wear early.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated YouTube Lectures -->
+      <section class="content-card" id="t3-video" style="margin-bottom:1.25rem;">
+        <h2>Curated YouTube Video Lectures (Laplace &amp; Transfer Functions)</h2>
+        <div class="video-grid">
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/RJleGwXorUk" title="Control Systems Lectures - Transfer Functions by Brian Douglas" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>Transfer Functions Explained (Brian Douglas)</h4>
+              <p>Clear step-by-step derivation showing how physical systems become G(s) = C(s)/R(s) blocks.</p>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube.com/embed/ZGPtPkTft8g" title="The Laplace Transform - A Graphical Approach by Brian Douglas" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+              <h4>The Laplace Transform: Visual Intuition (Brian Douglas)</h4>
+              <p>Graphical explanation of why engineers transform time-domain equations into the complex s-domain.</p>
+            </div>
+          </div>
         </div>
       </section>
 
