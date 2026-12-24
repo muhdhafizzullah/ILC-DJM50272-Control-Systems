@@ -245,6 +245,29 @@
             ],
             correct: 0,
             explanation: 'A transfer function is defined as the ratio of output to input Laplace transforms with all initial conditions set to zero.'
+          },
+          {
+            question: 'A system relates input y(t) to output x(t) by the differential equation a1*(dx/dt) + a0*x = b0*y. What is its transfer function X(s)/Y(s)?',
+            options: [
+              'b0 / (a1 + a0)',
+              '(a1*s + a0) / b0',
+              'b0 / (a1*s + a0)',
+              '(a0*s + a1) / b0'
+            ],
+            correct: 2,
+            explanation: 'Taking the Laplace Transform with zero initial conditions gives (a1*s + a0)*X(s) = b0*Y(s), so X(s)/Y(s) = b0 / (a1*s + a0).'
+          },
+          {
+            question: 'If a system with transfer function G(s) is subjected to a unit step input r(t) = 1, what is the output C(s) in the s-domain?',
+            options: ['G(s)', 'G(s) / s', 's * G(s)', '1 / s'],
+            correct: 1,
+            explanation: 'The Laplace Transform of a unit step is R(s) = 1/s, so C(s) = G(s) * R(s) = G(s) / s.'
+          },
+          {
+            question: 'A closed-loop system has forward transfer function G(s) = 1 / (s + 1) and negative feedback H(s) = 4s. What is the overall closed-loop transfer function T(s)?',
+            options: ['1 / (3s + 1)', '1 / [4s*(s + 1)]', '4s / (s + 1)', '1 / (5s + 1)'],
+            correct: 3,
+            explanation: 'T(s) = G / (1 + G*H) = [1/(s+1)] / [1 + 4s/(s+1)] = 1 / (s + 1 + 4s) = 1 / (5s + 1).'
           }
         ]);
       }

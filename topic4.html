@@ -212,6 +212,34 @@
             options: ['K < 9', 'K < 18', 'K < 3', 'K < 6'],
             correct: 1,
             explanation: 'From the s^1 row of the Routh table, (3*6 - 1*K)/3 > 0 gives 18 - K > 0, so 0 < K < 18.'
+          },
+          {
+            question: 'A system has transfer function G(s) = 1 / (s^2 + 6s + 9). When subjected to a unit step input, what type of response occurs?',
+            options: ['Underdamped', 'Critically damped', 'Overdamped', 'Undamped'],
+            correct: 1,
+            explanation: 'Here wn^2 = 9 (wn = 3 rad/s) and 2*zeta*wn = 6, so zeta = 6 / (2*3) = 1.0, which is Critically Damped.'
+          },
+          {
+            question: 'For a first-order system G(s) = 1 / (s + 1), what are its frequency-response magnitude |G(jw)| and phase angle?',
+            options: [
+              'Magnitude = 1 / sqrt(1 + w^2), Phase = atan(-w)',
+              'Magnitude = sqrt(1 + w^2), Phase = atan(+w)',
+              'Magnitude = 1 / (1 + w), Phase = -90 deg constant',
+              'Magnitude = w, Phase = 0 deg'
+            ],
+            correct: 0,
+            explanation: 'Substituting s = jw gives G(jw) = 1 / (1 + jw), whose magnitude is 1/sqrt(1 + w^2) and phase is -atan(w) = atan(-w).'
+          },
+          {
+            question: 'What does a Bode Plot display on its two aligned graphs?',
+            options: [
+              'Output displacement vs. time for a fixed frequency',
+              'Magnitude (dB) and Phase (deg) as functions of logarithmic input frequency w',
+              'Closed-loop pole locations in the s-plane as K varies',
+              'Error signal vs. controller bias'
+            ],
+            correct: 1,
+            explanation: 'A Bode Plot graphs frequency-domain magnitude in dB and phase in degrees against logarithmic angular frequency w.'
           }
         ]);
       }

@@ -188,6 +188,36 @@
         </svg>
       </figure>
 
+      <figure style="margin:1rem 0;text-align:center;">
+        <svg viewBox="0 0 740 175" width="100%" style="max-width:720px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;" role="img" aria-label="Controller Output Waveforms for a Unit Step Error Input: P, I, D, and PI">
+          <text x="370" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#0B3B60">Figure 2.2: Controller Output Signatures for a Sudden Step Error Input</text>
+          <!-- P -->
+          <rect x="20" y="34" width="160" height="125" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="100" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">P Only (Step)</text>
+          <polyline points="40,140 165,140" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="40,140 40,65" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="40,140 65,140 65,92 155,92" fill="none" stroke="#1D4ED8" stroke-width="2.5"/>
+          <!-- I -->
+          <rect x="200" y="34" width="160" height="125" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="280" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803D">I Only (Ramp)</text>
+          <polyline points="220,140 345,140" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="220,140 220,65" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="220,140 245,140 335,72" fill="none" stroke="#15803D" stroke-width="2.5"/>
+          <!-- D -->
+          <rect x="380" y="34" width="160" height="125" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="460" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#D97706">D Only (Pulse Spike)</text>
+          <polyline points="400,140 525,140" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="400,140 400,65" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="400,140 425,140 428,68 432,140 515,140" fill="none" stroke="#D97706" stroke-width="2.5"/>
+          <!-- PI -->
+          <rect x="560" y="34" width="160" height="125" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="640" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B3B60">PI (Step + Ramp)</text>
+          <polyline points="580,140 705,140" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="580,140 580,65" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <polyline points="580,140 605,140 605,108 695,70" fill="none" stroke="#0B3B60" stroke-width="2.5"/>
+        </svg>
+      </figure>
+
       <!-- Interactive Lab 2.2: PID Tuning -->
       <div data-djm-lab="pid-tuning" style="margin-top:1.25rem;"></div>
     </section>
@@ -212,7 +242,7 @@
       <h2>Sources &amp; Citations (Topic 2.0)</h2>
       <ul style="line-height:1.7;font-size:0.9rem;color:#334155;">
         <li>Nise, N. S. (2020). <em>Control Systems Engineering</em> (8th Edition), Chapter 9: PID Controllers. Wiley.</li>
-        <li>Bolton, W. (2019). <em>Mechatronics</em> (7th Edition), Chapter 14: Closed-Loop Controllers (ON/OFF, P, I, D, PID). Pearson.</li>
+        <li>Bolton, W. (2019). <em>Mechatronics: Electronic Control Systems in Mechanical and Electrical Engineering</em> (7th Edition), Chapter 22: Closed-Loop Controllers. Pearson.</li>
         <li>Golnaraghi, F., &amp; Kuo, B. C. (2017). <em>Automatic Control Systems</em> (10th Edition). McGraw Hill.</li>
         <li>JPPKK Official Syllabus: <em>DJM50272 Control System</em> (Section 2.0, Effective Session I 2024/2025).</li>
       </ul>
@@ -277,6 +307,34 @@
             options: ['39%', '50%', '120%', '10%'],
             correct: 1,
             explanation: 'Using p = Kp * ep + p0 = (4 * 5) + 30 = 20 + 30 = 50%.'
+          },
+          {
+            question: 'When a sudden constant step error is applied to a PI controller, what is the shape of its output waveform over time?',
+            options: [
+              'A single narrow impulse spike that returns to zero',
+              'A flat horizontal step only',
+              'An immediate proportional step followed by a steady linear ramp',
+              'A pure sine wave oscillating around zero'
+            ],
+            correct: 2,
+            explanation: 'The P term produces an immediate step jump, and the I term integrates the constant error into a linear ramp (Bolton, 2019).'
+          },
+          {
+            question: 'If an error signal rises from zero to a positive peak and then returns to zero, what happens to the output of a pure Integral (I) controller once error reaches zero?',
+            options: [
+              'It drops immediately back to zero',
+              'It remains at a non-zero value equal to the accumulated area under the error curve',
+              'It reverses sign to negative infinity',
+              'It oscillates between 0% and 100%'
+            ],
+            correct: 1,
+            explanation: 'Integral action accumulates past error; when error returns to zero, the accumulated integral holds its new steady value.'
+          },
+          {
+            question: 'A PID controller (Kp = 4, Ti = 2 s, Td = 0.5 s) receives an error that ramps linearly from 0% to 1% during t = 0..1 s, then stays constant at 1% during t = 1..2 s. What is the total controller output change at t = 2 s?',
+            options: ['5%', '7%', '9%', '16%'],
+            correct: 1,
+            explanation: 'At t = 2 s: P = 4*(1%) = 4%; I = (Kp/Ti)*Area = (4/2)*(0.5 + 1.0) = 3%; D = 0% (error is constant at t = 2 s). Total = 4% + 3% + 0% = 7%.'
           }
         ]);
       }
