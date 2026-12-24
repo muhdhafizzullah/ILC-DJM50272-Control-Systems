@@ -1362,7 +1362,7 @@
       // Section 1: Save API URL & Copy Invite Link
       document.getElementById('btnSaveApiUrl').addEventListener('click', () => {
         const url = inpApiUrl.value.trim();
-        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(url)) {
+        if (!/^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/]+\/|macros\/)s\/.+\/exec$/i.test(url)) {
           showSt('apiStatus', 'error', 'Please enter a valid Google Apps Script Web App URL ending with /exec.');
           return;
         }

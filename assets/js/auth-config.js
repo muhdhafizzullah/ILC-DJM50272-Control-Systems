@@ -3,7 +3,7 @@
  * No plaintext passwords are stored in this repository; only precomputed SHA-256 hex hashes are used.
  */
 window.DJJ_AUTH_CONFIG = {
-  AUTH_API_URL: '',
+  AUTH_API_URL: 'https://script.google.com/a/macros/pmm.edu.my/s/AKfycbwA3El4gFPc-1cbd_7miqOVD8Ko36dOk9XzoA4XCGwClJhAcWQ_nAHvS7jm4NW2figr/exec',
   // Privacy: no real user ID or email is stored here. The offline fallback compares
   // SHA-256 hashes of the lower-cased admin login IDs instead of the IDs themselves.
   ADMIN_ID_SHA256: [

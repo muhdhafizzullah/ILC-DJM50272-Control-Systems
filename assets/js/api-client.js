@@ -6,7 +6,7 @@
  */
 (function () {
   const API_URL_KEY = 'DJM50272_api_url_v1';
-  const WEB_APP_RE = /^https:\/\/script\.google\.com\/macros\/s\//i;
+  const WEB_APP_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/]+\/|macros\/)s\//i;
 
   function defaultUrl() {
     return String((window.DJJ_AUTH_CONFIG || {}).AUTH_API_URL || '').trim();

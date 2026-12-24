@@ -6,6 +6,7 @@
 - **Curriculum Reference:** `CI_DJM50272_CONTROL_SYSTEM.pdf` (Version `06062024_1_Effective: Session_I_2024/2025`, 100% Continuous Assessment / 0% Final Exam, 80.0 Hours Total SLT, CLO1-CLO3)
 - **Repository:** `https://github.com/muhdhafizzullah/ILC-DJM50272-Control-Systems`
 - **Google Sheet (Auth & Progress DB):** `https://docs.google.com/spreadsheets/d/1aRXoq83iSOfYEh2AGsFtdQj2OAS2TU4NQmg4r0rE96U/edit?usp=sharing`
+- **Apps Script Web App URL:** `https://script.google.com/a/macros/pmm.edu.my/s/AKfycbwA3El4gFPc-1cbd_7miqOVD8Ko36dOk9XzoA4XCGwClJhAcWQ_nAHvS7jm4NW2figr/exec`
 - **Architecture:** 3-Tier, 100% Static GitHub Pages (HTML5, CSS3, Vanilla JS) + Google Apps Script (`google-sheets/Code.gs`) + Google Sheets (7 tabs) + EMQX MQTT Live Sync (`pmm/djm50272/live/` & `pmm/djm50272/page/`)
 
 ## 2. Deployment Checklist (Google Apps Script & GitHub Pages)
