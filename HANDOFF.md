@@ -5,10 +5,11 @@
 - **Institution:** Jabatan Kejuruteraan Mekanikal, Politeknik Merlimau Melaka
 - **Curriculum Reference:** `CI_DJM50272_CONTROL_SYSTEM.pdf` (Version `06062024_1_Effective: Session_I_2024/2025`, 100% Continuous Assessment / 0% Final Exam, 80.0 Hours Total SLT, CLO1-CLO3)
 - **Repository:** `https://github.com/muhdhafizzullah/ILC-DJM50272-Control-Systems`
+- **Google Sheet (Auth & Progress DB):** `https://docs.google.com/spreadsheets/d/1aRXoq83iSOfYEh2AGsFtdQj2OAS2TU4NQmg4r0rE96U/edit?usp=sharing`
 - **Architecture:** 3-Tier, 100% Static GitHub Pages (HTML5, CSS3, Vanilla JS) + Google Apps Script (`google-sheets/Code.gs`) + Google Sheets (7 tabs) + EMQX MQTT Live Sync (`pmm/djm50272/live/` & `pmm/djm50272/page/`)
 
 ## 2. Deployment Checklist (Google Apps Script & GitHub Pages)
-1. **Create a dedicated Google Sheet** for DJM50272 Control Systems (all 7 tabs auto-create on first run: `Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`, `Progress_State`, `Academic_Sessions`, `Chatbot_Logs`).
+1. **Open the DJM50272 Auth DB Google Sheet** linked above (all 7 tabs auto-create on first run: `Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`, `Progress_State`, `Academic_Sessions`, `Chatbot_Logs`).
 2. Open **Extensions > Apps Script**, paste the entire `google-sheets/Code.gs` (Pure-ASCII, starts with `var` on line 1), and click **Deploy > New deployment > Web app** (Execute as: Me, Who has access: Anyone).
 3. Copy the `/exec` Web App URL and either:
    - Paste it into `AUTH_API_URL` inside `assets/js/auth-config.js`, OR
