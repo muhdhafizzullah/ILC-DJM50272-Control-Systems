@@ -11,29 +11,39 @@
   <script src="assets/js/auth.js"></script>
 </head>
 <body data-page="glossary">
-  <header class="site-header">
-    <div class="header-container">
-      <a href="index.html" class="brand">
-        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="brand-logo">
-        <div class="brand-text">
-          <span class="brand-code">DJM50272 - Control Systems</span>
-          <span class="brand-sub">Politeknik Merlimau Melaka (JKM)</span>
-        </div>
-      </a>
-      <nav class="main-nav" aria-label="Primary navigation">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="topic1.html" class="nav-link">Topic 1</a>
-        <a href="topic2.html" class="nav-link">Topic 2</a>
-        <a href="topic3.html" class="nav-link">Topic 3</a>
-        <a href="topic4.html" class="nav-link">Topic 4</a>
-        <a href="glossary.html" class="nav-link active">Glossary</a>
-        <a href="interactive_slides.html" class="nav-link">Live Slides</a>
-        <a href="my_achievements.html" class="nav-link">Achievements</a>
-      </nav>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header">
+  <div class="header-container">
+    <a href="index.html" class="header-brand">
+      <span class="header-title">DJM50272 - Control Systems</span>
+      <span class="header-subtitle">Politeknik Merlimau Melaka | Interactive Learning Course</span>
+    </a>
+    <div class="header-right">
+      <div class="header-search">
+        <label for="global-search-input" style="position:absolute;left:-9999px;">Search all topics</label>
+        <input type="search" id="global-search-input" class="search-input" placeholder="Search topics... (/)" aria-label="Search all topics">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+      </div>
+      <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
     </div>
-  </header>
+  </div>
+  <nav class="nav-bar" aria-label="Course navigation">
+    <div class="nav-container">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="topic1.html">Topic 1</a></li>
+        <li><a href="topic2.html">Topic 2</a></li>
+        <li><a href="topic3.html">Topic 3</a></li>
+        <li><a href="topic4.html">Topic 4</a></li>
+        <li><a href="glossary.html" class="active" aria-current="page">Glossary</a></li>
+        <li><a href="interactive_slides.html">Live Slides</a></li>
+        <li><a href="my_achievements.html">Achievements</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
 
-  <main class="page-main">
+  <main id="main-content" class="page-shell">
     <section class="content-card">
       <h1>DJM50272 Control Systems Engineering Glossary</h1>
       <p>Quick reference of standard control engineering terminology, mathematical symbols, and controller definitions across Topics 1.0 to 4.0.</p>
