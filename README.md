@@ -4,6 +4,7 @@ Interactive Learning Courseware (ILC) for **DJM50272 - Control Systems**, Jabata
 
 ## Live Platform
 - **GitHub Pages:** `https://muhdhafizzullah.github.io/ILC-DJM50272-Control-Systems/`
+- **Interactive 10-Module Simulator:** `https://muhdhafizzullah.github.io/ILC-DJM50272-Control-Systems/pid_simulator.html`
 - **Official Curriculum:** `CI_DJM50272_CONTROL_SYSTEM.pdf` (Session I 2024/2025, 100% Continuous Assessment / 0% Final Exam, 80.0 Hours SLT, CLO1-CLO3)
 
 ## Architecture (3-Tier, 100% Static GitHub Pages)
@@ -11,7 +12,24 @@ Interactive Learning Courseware (ILC) for **DJM50272 - Control Systems**, Jabata
 2. **Logic Tier (`google-sheets/Code.gs`):** 100% Pure-ASCII Google Apps Script organized into `LAYER 1: API` (`GET_ROUTES`/`POST_ROUTES` with `public`/`user`/`staff`/`admin` access) and `LAYER 2: SERVICES` (`svc...`).
 3. **Data Tier (`google-sheets/Code.gs` LAYER 3 + Google Sheets):** Only `db...` functions touch the 7 Google Sheet tabs (`Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`, `Progress_State`, `Academic_Sessions`, `Chatbot_Logs`).
 
-## Interactive Control Systems Simulation Labs (`assets/js/sims/control-labs.js`)
+## Interactive Control Systems Teaching Simulator (`pid_simulator.html`)
+A 100% static, projector- and tablet-friendly 10-module simulator featuring synced sliders + custom number boxes, 3 Question Presets + Custom Question, live step-by-step **Show Answer**, and **Class Quiz Mode** (countdown timer, answer locking, auto-marking, Web Audio beep):
+
+- **Foundation:**
+  - **Module 9:** Laplace Transform & Transfer Function (Laplace Pairs, ODE <-> TF, Poles/Zeros & Partial Fractions)
+  - **Module 7:** Block Diagram Reduction & Mason's Gain Formula (4 Templates + Step-by-Step SVG)
+  - **Module 1:** Open-Loop vs. Closed-Loop Disturbance Rejection
+  - **Module 10:** ON/OFF Control & Hysteresis (Cooling Refrigerator & Heating Oven/Water Heater modes, `+/-` band convention, chattering warning)
+- **Time Domain:**
+  - **Module 2:** First & Second Order Step Response (RK4, damping regimes, 63.2% & Peak markers)
+  - **Module 8:** Steady-State Error & System Type (Type 0/1/2, Step/Ramp/Parabolic, `Kp`/`Kv`/`Ka`)
+  - **Module 3:** PID Control (P / PI / PID / 3-Curve Compare, Custom Plant, Disturbance)
+- **Frequency & Stability:**
+  - **Module 4:** Root Locus (s-Plane, custom poles/zeros, animated gain `K`, asymptotes, breakaway)
+  - **Module 5:** Bode Plot / Frequency Response (Magnitude & Phase, Gain Margin, Phase Margin)
+  - **Module 6:** Stability - Routh-Hurwitz (Numeric & Symbolic Range of `K`, Formula Helper, Special Cases, Pole Plot)
+
+## Embedded Topic Simulation Labs (`assets/js/sims/control-labs.js`)
 - **Topic 1:** Open-Loop vs. Closed-Loop Feedback Disturbance Simulator
 - **Topic 2:** ON/OFF Control, Differential Gap & Process Lag (`L = d/v`) Simulator + Live PID Controller Tuning Lab
 - **Topic 3:** Mass-Spring-Damper Transfer Function `G(s)` & Block Diagram Reduction Lab

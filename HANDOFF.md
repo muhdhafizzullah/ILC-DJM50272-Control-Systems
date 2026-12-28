@@ -28,5 +28,30 @@
 - [x] Curriculum Pages (`index.html`, `topic1.html`, `topic2.html`, `topic3.html`, `topic4.html`, `glossary.html`)
 - [x] Interactive Control Systems Simulation Labs (`assets/js/sims/control-labs.js`: Open/Closed-Loop Disturbance, Block Diagram & Transfer Function / Mass-Spring-Damper & Thermal, 2nd-Order Step Response Plotter, Routh-Hurwitz Stability Checker, Live PID Controller Tuning Lab)
 - [x] Official v2026 slide PDFs added to `Materials/01-slide/` and linked in `interactive_slides.html` (T1: 55p, T2: 77p, T3: 65p, T4: 85p; `*.pptx` and `Materials/02-ebook/` excluded via `.gitignore`)
-- [x] Standalone Interactive Teaching Simulator (`pid_simulator.html`, 100% static single-file bundle with `?view=` deep links) embedded across all 4 topics and Home (`index.html`, `topic1.html?view=open-vs-closed`, `topic2.html?view=closed-loop-pid`, `topic3.html?view=first-vs-second`, `topic4.html?view=root-locus` & `view=bode-plot`) with Fullscreen Projector / Tablet mode links
+- [x] **10-Module Interactive Control Systems Teaching Simulator (`pid_simulator.html`)**: 100% static single-file bundle (compiled via Vite single-file build, zero runtime external dependencies, `?view=` deep links) embedded across all 4 topics and Home with Fullscreen Projector / Tablet touch support.
 
+## 4. Interactive Teaching Simulator (`pid_simulator.html`) - 10-Module Suite
+All 10 modules share a unified bright minimalist theme (white background, teal primary, orange accent, uniform typography, `+` / `-` outside summing junctions), synced sliders + editable number boxes, **3 Question Presets + Custom Question**, **Show Answer** step-by-step live derivation, and **Class Quiz Mode** (5/10 min large MM:SS countdown timer, Pause / +1 Min / End Now / Reset, answer locking, tolerance marking, Web Audio timeout beep).
+
+Organized in teaching order across 3 menu groups + a 10-card Home Screen:
+- **FOUNDATION:**
+  - **Module 9 - Laplace Transform & Transfer Function:** 3 tabs (Interactive Laplace Pairs + Properties, ODE <-> Transfer Function step-by-step with zero-IC toggle, Poles/Zeros & Response with partial fractions).
+  - **Module 7 - Block Diagram Reduction:** 4 templates (Series, Parallel, Feedback, Multi-Loop) with step-by-step SVG reduction + **Mason's Gain Formula** cross-check tab.
+  - **Module 1 - Open-Loop vs Closed-Loop:** Disturbance rejection simulator (`K`, `T`, `Kp`, `d` at `t = 5 s`) with Tank Level, Refrigerator, and DC Motor presets.
+  - **Module 10 - ON/OFF Control & Hysteresis:** Cooling (Refrigerator, reverse-acting) & Heating (Oven / Water Heater, direct-acting) mode toggle, `+/-` half-band UI convention (engine uses total width `2 * halfBand`), relay switching count, duty cycle, and zero-band chattering warning.
+- **TIME DOMAIN:**
+  - **Module 2 - First & Second Order Response:** `dt = 0.005 s` RK4 simulation, First/Second/Compare Both modes, live damping badge (Undamped / Underdamped / Critically Damped / Overdamped), 63.2% and Peak markers.
+  - **Module 8 - Steady-State Error & System Type:** Type 0/1/2 unity-feedback analysis for Step, Ramp, and Parabolic inputs with `Kp`/`Kv`/`Ka` cards, error graph, and interactive System Type reference table.
+  - **Module 3 - PID Control:** P / PI / PID / 3-Curve Compare mode, editable Custom Plant `b0 / (a2 s^2 + a1 s + a0)`, disturbance toggle + size, anti-windup, and live metrics table.
+- **FREQUENCY & STABILITY:**
+  - **Module 4 - Root Locus:** Interactive s-plane with custom poles/zeros, log-spaced locus solver, animated K sweep, asymptotes, centroid, breakaway points, K-at-cursor tooltip, and stability range.
+  - **Module 5 - Bode Plot / Frequency Response:** Log-frequency magnitude (dB) and phase (deg) plots with Gain Margin (dB), Phase Margin (deg), crossover frequencies (`w_gc`, `w_pc`), and stability badge.
+  - **Module 6 - Stability - Routh-Hurwitz:** Mode A (Numeric Coefficients, degree 2-5) and Mode B (Symbolic Find Range of K) with step-by-step row reveal, click-to-inspect cell formula helper, special cases (first-column zero epsilon & row-of-zeros auxiliary equation), and live s-plane pole plot.
+
+## 5. Recent Milestones & Verification Log
+- **`054bff1` (Latest):** Upgraded Module 10 (ON/OFF Control & Hysteresis) with `+/-` hysteresis band UI convention (zero `Band/2` shown to students) and direct-acting **Heating - Oven / Water Heater** mode (`65/55 C` thresholds, `+/-5.0 C` band, `18` switches, `1327` chattering switches at band `0`), preserving Cooling Q1 regression (`5.0/3.0 C`, `30` switches; band `0`: `900` switches).
+- **`69712d4`:** Master Audit & Integration across all 10 modules (Home Screen, 3-group teaching menu, upgraded Module 5 Bode Plot, initial Module 10 ON/OFF Hysteresis, full regression pass).
+- **`436f5cd`:** Added Module 8 (Steady-State Error & System Type) and Module 9 (Laplace Transform & Transfer Function).
+- **`4740b5f`:** Expanded Live Time-Domain Step Response full-width and docked System Parameters & Mode controls below graph.
+- **`e281118` / `5f1998c` / `6133792`:** Added Module 7 (Block Diagram Reduction & Mason's Gain Formula), Module 6 (Routh-Hurwitz), and Module 4 (Root Locus).
+- **Latest QA Verification:** `node quality_check.js` -> `Total failures: 0`; zero em-dash characters across all repository files including `pid_simulator.html`.
