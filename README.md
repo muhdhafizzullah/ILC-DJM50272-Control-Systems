@@ -35,6 +35,14 @@ A 100% static, projector- and tablet-friendly 10-module simulator featuring sync
 - **Topic 3:** Mass-Spring-Damper Transfer Function `G(s)` & Block Diagram Reduction Lab
 - **Topic 4:** 2nd-Order Step Response Live Plotter, Interactive Routh-Hurwitz Stability Checker, and Live Bode Plot & Gain/Phase Margin Simulator
 
+## Platform Governance & Learning Features
+- **Admin-Only Topic Lock & Sequential Access Control:** Master Mode (`sequential` vs. `open`) and per-topic overrides (`auto` / `unlocked` / `locked`) managed from `lecturer_dashboard.html`, synced to student browsers every 2 minutes with pre-paint protection and `Locked by Lecturer` indicators.
+- **Malaysia Timezone (`Asia/Kuala_Lumpur`) Timestamps:** All Google Sheets logs, dashboard tables, student activity timelines, and CSV exports are standardized to `YYYY-MM-DD HH:mm:ss` (MYT).
+- **1-Click Login & Registration Error Guidance:** Instant **Go to Login**, **Reset Password**, and **Go to Register** buttons with pre-filled Matric/Email fields on duplicate registration, wrong password, or account-not-found errors.
+- **Tutorial Practice Schedule & Extra Practice Mode:** Admin/Staff can schedule Topics 1-4 Paper-Work Auto-Checker tutorials by Academic Session or Start/End dates; students can generate unlimited randomized **Extra Practice** sets after official submission without overwriting official cloud records.
+- **AI Control Systems Study Assistant:** Expanded EN & BM engineering terminology with `isDefinitionQuery()` passthrough to Gemini AI (Rule 1b) and built-in offline Knowledge Base fallback.
+- **Mobile In-App Browser Login Stability:** Dual `document.cookie` + `sessionStorage` session markers prevent unexpected logouts in WhatsApp/Telegram/Safari in-app browsers, while `Access_Codes` expiry gates new registrations only.
+
 ## Quality Assurance
 Run the automated QA audit before every commit:
 ```bash
