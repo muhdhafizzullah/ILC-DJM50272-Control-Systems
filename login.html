@@ -119,6 +119,17 @@
     .status-msg.error { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; }
     .status-msg.ok { display: block; background: #E8F6EC; color: #14532D; border: 1px solid #86EFAC; }
     .status-msg.info { display: block; background: #FFF8E6; color: #7A5200; border: 1px solid #E1AB37; }
+    .err-guide-steps { margin: 0.45rem 0 0.55rem; padding-left: 1.15rem; font-size: 0.83rem; line-height: 1.45; color: #7F1D1D; }
+    .err-guide-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .err-action-btn {
+      padding: 0.45rem 0.75rem; border-radius: 6px; font-size: 0.82rem; font-weight: 700;
+      border: 1.5px solid #1E69AA; background: #1E69AA; color: #FFFFFF; cursor: pointer;
+    }
+    .err-action-btn:hover { background: #154C7D; }
+    .err-action-btn-alt {
+      border-color: #B45309; background: #FFFBEB; color: #92400E;
+    }
+    .err-action-btn-alt:hover { background: #FEF3C7; }
     .forgot-row {
       display: flex;
       justify-content: flex-end;
@@ -321,6 +332,76 @@
         el.textContent = txt;
       }
 
+      function showActionGuide(el, heading, steps, actions) {
+        el.className = 'status-msg error';
+        el.innerHTML = '';
+        const titleEl = document.createElement('div');
+        titleEl.style.fontWeight = '700';
+        titleEl.textContent = heading;
+        el.appendChild(titleEl);
+        if (steps && steps.length) {
+          const ol = document.createElement('ol');
+          ol.className = 'err-guide-steps';
+          steps.forEach(s => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            ol.appendChild(li);
+          });
+          el.appendChild(ol);
+        }
+        if (actions && actions.length) {
+          const wrap = document.createElement('div');
+          wrap.className = 'err-guide-actions';
+          actions.forEach(act => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = act.alt ? 'err-action-btn err-action-btn-alt' : 'err-action-btn';
+            b.textContent = act.label;
+            b.addEventListener('click', act.onClick);
+            wrap.appendChild(b);
+          });
+          el.appendChild(wrap);
+        }
+      }
+
+      function showAlreadyRegisteredGuide(errText, email, matric) {
+        const loginFill = matric || email || '';
+        showActionGuide(
+          regMsg,
+          errText,
+          [
+            'Your account is already registered in DJM50272 Control Systems ILC.',
+            'Click "Go to Login" below to sign in with your password, or click "Reset Password" if you forgot it.'
+          ],
+          [
+            {
+              label: '🔑 Go to Login',
+              onClick: () => {
+                roleDropdown.value = 'student';
+                syncRoleUI();
+                showPanel('login');
+                if (loginFill) loginIdInput.value = loginFill;
+                showMsg(loginMsg, 'info', 'Account ID filled automatically. Enter your password to log in.');
+                document.getElementById('loginPass').focus();
+              }
+            },
+            {
+              label: '🔁 Reset Password',
+              alt: true,
+              onClick: () => {
+                roleDropdown.value = 'student';
+                syncRoleUI();
+                showPanel('reset');
+                const resetEmailEl = document.getElementById('resetEmail');
+                if (email) resetEmailEl.value = email;
+                showMsg(resetMsg, 'info', 'Registered email filled automatically. Click Step 1 to receive a 6-digit Reset TAC.');
+                document.getElementById('btnSendResetTac').focus();
+              }
+            }
+          ]
+        );
+      }
+
       function startCooldown(btn, defaultLabel, seconds) {
         let left = seconds;
         btn.disabled = true;
@@ -415,7 +496,53 @@
           requested_role: requested_role
         });
         if (!resp.ok) {
-          showMsg(loginMsg, 'error', resp.error || 'Login failed.');
+          const err = String(resp.error || 'Login failed.');
+          if (/incorrect password/i.test(err)) {
+            showActionGuide(
+              loginMsg,
+              err,
+              ['Double-check Caps Lock or reset your password in one click using your registered email.'],
+              [
+                {
+                  label: '🔁 Reset Password',
+                  alt: true,
+                  onClick: () => {
+                    showPanel('reset');
+                    const resetEmailEl = document.getElementById('resetEmail');
+                    if (identifier.includes('@')) resetEmailEl.value = identifier;
+                    resetMsg.className = 'status-msg';
+                    resetEmailEl.focus();
+                  }
+                }
+              ]
+            );
+            return;
+          }
+          if (/account not found|must register first/i.test(err) && requested_role === 'student') {
+            showActionGuide(
+              loginMsg,
+              err,
+              ['New students must complete the 3-layer Email TAC registration first using your Lecturer Access Code.'],
+              [
+                {
+                  label: '📝 Go to Register',
+                  onClick: () => {
+                    showPanel('register');
+                    if (identifier.includes('@')) {
+                      document.getElementById('regEmail').value = identifier;
+                      document.getElementById('regName').focus();
+                    } else if (identifier) {
+                      document.getElementById('regMatric').value = identifier.toUpperCase();
+                      document.getElementById('regName').focus();
+                    }
+                    regMsg.className = 'status-msg';
+                  }
+                }
+              ]
+            );
+            return;
+          }
+          showMsg(loginMsg, 'error', err);
           return;
         }
         window.DJJAuth.saveSession(resp.user, resp.token);
@@ -441,7 +568,12 @@
         showMsg(regMsg, 'info', 'Layer 2: Sending 6-digit TAC to ' + email + '...');
         const resp = await window.DJJAuth.apiCall({ action: 'request_tac', email, matric, access_code });
         if (!resp.ok) {
-          showMsg(regMsg, 'error', resp.error || 'Failed to send TAC.');
+          const err = String(resp.error || 'Failed to send TAC.');
+          if (/already registered|already exists/i.test(err)) {
+            showAlreadyRegisteredGuide(err, email, matric);
+            return;
+          }
+          showMsg(regMsg, 'error', err);
           return;
         }
         document.getElementById('regStep2').style.display = 'block';
@@ -485,7 +617,12 @@
         showMsg(regMsg, 'info', 'Layer 3: Verifying TAC and creating account...');
         const resp = await window.DJJAuth.apiCall(payload);
         if (!resp.ok) {
-          showMsg(regMsg, 'error', resp.error || 'TAC verification failed.');
+          const err = String(resp.error || 'TAC verification failed.');
+          if (/already registered|already exists/i.test(err)) {
+            showAlreadyRegisteredGuide(err, payload.email, payload.matric);
+            return;
+          }
+          showMsg(regMsg, 'error', err);
           return;
         }
         window.DJJAuth.saveSession(resp.user, resp.token);

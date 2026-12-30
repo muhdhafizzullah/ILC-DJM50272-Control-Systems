@@ -12,7 +12,7 @@ const DJMTracker = (function () {
   const BASE_STORAGE_KEY = 'DJM50272_progress_v2027_e1';
   let memoryStore = {};
   let storageAvailable = true;
-  const topicTotalsCache = { 1: 6, 2: 3, 3: 2, 4: 4, 5: 5, 6: 3 };
+  const topicTotalsCache = { 1: 3, 2: 6, 3: 3, 4: 3 };
 
   function getUserStorageKey() {
     try {
@@ -477,6 +477,151 @@ const DJMTracker = (function () {
     const overallFillEl = document.getElementById('overall-progress-fill');
     if (overallPctEl) overallPctEl.textContent = overall + '%';
     if (overallFillEl) overallFillEl.style.width = overall + '%';
+    renderTopicLockNotice();
+    applyTopicLockUI();
+  }
+
+  function showLockToast(msg) {
+    let el = document.getElementById('djm-lock-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'djm-lock-toast';
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#7F1D1D;color:#FFFFFF;border:1px solid #FCA5A5;padding:0.75rem 1.15rem;border-radius:10px;font-size:0.88rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.28);max-width:92vw;text-align:center;transition:opacity 0.2s;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.style.opacity = '1';
+    if (el._hideTimer) clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => { el.style.display = 'none'; }, 220);
+    }, 3400);
+  }
+
+  function renderTopicLockNotice() {
+    if (typeof window === 'undefined' || !document.body) return;
+    const fn = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (fn !== 'index.html' && fn !== '') return;
+    const main = document.getElementById('main-content');
+    if (!main) return;
+
+    const locks = window.DJJAuth && window.DJJAuth.getTopicLocks ? window.DJJAuth.getTopicLocks() : { mode: 'sequential', topics: {} };
+    const existing = document.getElementById('djm-topic-lock-notice');
+    const params = new URLSearchParams(window.location.search);
+    const lockedNum = params.get('topic_locked');
+    const seqNum = params.get('topic_seq');
+
+    if (lockedNum) {
+      const box = existing || document.createElement('div');
+      box.id = 'djm-topic-lock-notice';
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'background:#FEF2F2;border:1px solid #FCA5A5;border-left:5px solid #DC2626;color:#991B1B;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.1rem;font-size:0.9rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;';
+      box.innerHTML = `<span>⛔ <strong>Topic ${String(lockedNum).replace(/\D/g, '')}</strong> is currently locked by your lecturer. Please wait until your lecturer unlocks it.</span>`;
+      if (!existing) main.insertBefore(box, main.firstChild);
+      return;
+    }
+
+    if (seqNum && locks.mode !== 'open') {
+      const n = Number(seqNum) || 2;
+      const box = existing || document.createElement('div');
+      box.id = 'djm-topic-lock-notice';
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'background:#FFFBEB;border:1px solid #FCD34D;border-left:5px solid #D97706;color:#92400E;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.1rem;font-size:0.9rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;';
+      box.innerHTML = `<span>🔒 Complete <strong>Topic ${Math.max(1, n - 1)} (100%)</strong> first to unlock <strong>Topic ${n}</strong>.</span>`;
+      if (!existing) main.insertBefore(box, main.firstChild);
+      return;
+    }
+
+    // Hide sequential restriction banner when Master Mode is Open
+    if (existing && locks.mode === 'open') {
+      existing.remove();
+    }
+  }
+
+  function applyTopicLockUI() {
+    if (typeof window === 'undefined' || !document.body || !window.DJJAuth || !window.DJJAuth.getTopicLockStatus) return;
+    const locks = window.DJJAuth.getTopicLocks ? window.DJJAuth.getTopicLocks() : { mode: 'sequential', topics: {} };
+
+    // Hide any sequential restriction banners when Open mode is active
+    document.querySelectorAll('.djm-seq-restriction-banner').forEach((b) => {
+      b.style.display = locks.mode === 'open' ? 'none' : '';
+    });
+
+    const links = document.querySelectorAll('a[href^="topic"]');
+    links.forEach((a) => {
+      const href = (a.getAttribute('href') || '').toLowerCase();
+      const m = href.match(/^topic(\d+)\.html$/);
+      if (!m) return;
+      const topicNum = Number(m[1]);
+      const st = window.DJJAuth.getTopicLockStatus(topicNum);
+
+      if (!a.dataset.origText) a.dataset.origText = a.textContent.trim();
+
+      // Remove previous click guard if any
+      if (a._djmLockClick) {
+        a.removeEventListener('click', a._djmLockClick);
+        a._djmLockClick = null;
+      }
+
+      const card = a.closest('article');
+      let badge = card ? card.querySelector('.djm-topic-lock-badge') : null;
+
+      if (!st.unlocked) {
+        const isForceLocked = st.reason === 'locked';
+        const label = isForceLocked ? '⛔ Locked by Lecturer' : `🔒 Complete Topic ${topicNum - 1} First`;
+        const toastMsg = isForceLocked
+          ? `⛔ Topic ${topicNum} is currently locked by your lecturer.`
+          : `🔒 Complete Topic ${topicNum - 1} (100%) first to unlock Topic ${topicNum}.`;
+
+        a.classList.add('djm-link-locked');
+        a.style.opacity = '0.68';
+        a.title = toastMsg;
+        if (a.closest('.nav-links')) {
+          a.textContent = (isForceLocked ? '⛔ ' : '🔒 ') + a.dataset.origText;
+        } else {
+          a.textContent = label;
+        }
+        if (card) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'djm-topic-lock-badge';
+            badge.style.cssText = 'display:inline-block;margin-left:0.4rem;padding:0.15rem 0.5rem;border-radius:999px;font-size:0.74rem;font-weight:700;';
+            const firstBadge = card.querySelector('.badge');
+            if (firstBadge && firstBadge.parentNode) firstBadge.insertAdjacentElement('afterend', badge);
+          }
+          if (badge) {
+            badge.textContent = label;
+            badge.style.background = isForceLocked ? '#FEE2E2' : '#FEF3C7';
+            badge.style.color = isForceLocked ? '#991B1B' : '#92400E';
+            badge.style.border = isForceLocked ? '1px solid #FCA5A5' : '1px solid #FCD34D';
+          }
+        }
+        a._djmLockClick = function (e) {
+          e.preventDefault();
+          showLockToast(toastMsg);
+        };
+        a.addEventListener('click', a._djmLockClick);
+      } else {
+        a.classList.remove('djm-link-locked');
+        a.style.opacity = '';
+        a.title = '';
+        a.textContent = a.dataset.origText;
+        if (badge) badge.remove();
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTopicLockNotice();
+      applyTopicLockUI();
+    });
+    window.addEventListener('djm:settings-updated', () => {
+      renderTopicLockNotice();
+      applyTopicLockUI();
+    });
   }
 
   return {
@@ -487,7 +632,8 @@ const DJMTracker = (function () {
     syncFromServer,
     getQuizState,
     setQuizState,
-    isQuizSubmitted
+    isQuizSubmitted,
+    applyTopicLockUI
   };
 })();
 

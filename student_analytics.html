@@ -464,11 +464,28 @@
         }).join('');
       }
 
+      function formatMyTimestamp(raw) {
+        if (!raw) return '-';
+        const s = String(raw).trim();
+        if (!s) return '-';
+        if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$/.test(s)) {
+          return s.length === 16 ? s + ':00' : s;
+        }
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return s;
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kuala_Lumpur',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: false
+        }).formatToParts(d);
+        const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+        const hh = get('hour') === '24' ? '00' : get('hour');
+        return `${get('year')}-${get('month')}-${get('day')} ${hh}:${get('minute')}:${get('second')}`;
+      }
+
       function formatLastLogin(val) {
-        if (!val) return '-';
-        const d = new Date(val);
-        if (isNaN(d.getTime())) return String(val);
-        return d.toLocaleString('en-MY', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return formatMyTimestamp(val);
       }
 
       function openStudentModal(matric) {
@@ -487,7 +504,7 @@
           tbody.innerHTML = '<tr><td colspan="4">No recorded activities for this student yet.</td></tr>';
         } else {
           tbody.innerHTML = s.records.map(r => {
-            const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : '-';
+            const ts = formatMyTimestamp(r.timestamp);
             const prog = r.progress || r.activity || '-';
             const det = r.detail ? `<div style="font-size:0.78rem;color:#475569;margin-top:2px;">${escHtml(r.detail)}</div>` : '';
             return `<tr>
@@ -588,7 +605,7 @@
       document.getElementById('btnExportClassCsv').addEventListener('click', () => {
         const rows = getFilteredRows();
         const cls = document.getElementById('selClass').value;
-        const headers = ['No', 'Matric No', 'Student Name', 'Class', 'T1 (%)', 'T1 Quiz', 'T2 (%)', 'T2 Quiz', 'T3 (%)', 'T3 Quiz', 'T4 (%)', 'T4 Quiz', 'T5 (%)', 'T5 Quiz', 'Overall (%)', 'Avg Quiz (%)', 'Last Login', 'Total Logs', 'Integrity Flags'];
+        const headers = ['No', 'Matric No', 'Student Name', 'Class', 'T1 (%)', 'T1 Quiz', 'T2 (%)', 'T2 Quiz', 'T3 (%)', 'T3 Quiz', 'T4 (%)', 'T4 Quiz', 'T5 (%)', 'T5 Quiz', 'Overall (%)', 'Avg Quiz (%)', 'Last Login (MYT)', 'Total Logs', 'Integrity Flags'];
         const csvRows = rows.map((r, i) => [
           i + 1, r.matric, r.name, r.student_class,
           r.topics[1].pct, r.topics[1].bestQuiz ? r.topics[1].bestQuiz.label : '',
@@ -596,7 +613,7 @@
           r.topics[3].pct, r.topics[3].bestQuiz ? r.topics[3].bestQuiz.label : '',
           r.topics[4].pct, r.topics[4].bestQuiz ? r.topics[4].bestQuiz.label : '',
           r.topics[5].pct, r.topics[5].bestQuiz ? r.topics[5].bestQuiz.label : '',
-          r.overallPct, r.avgQuizPct !== null ? r.avgQuizPct : '', r.last_login || '', r.logCount, r.aiFlags + r.mixedFlags
+          r.overallPct, r.avgQuizPct !== null ? r.avgQuizPct : '', formatMyTimestamp(r.last_login), r.logCount, r.aiFlags + r.mixedFlags
         ]);
         const escCsv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         const lines = [headers.map(escCsv).join(',')].concat(csvRows.map(rr => rr.map(escCsv).join(',')));

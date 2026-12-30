@@ -6,6 +6,9 @@ var TOKEN_MAX_AGE_MS = 86400000;
 var COURSE_TITLE = 'DJM50272 - Control Systems ILC (PMM)';
 var IDLE_LOGOUT_DEFAULT_MIN = 30;
 var IDLE_LOGOUT_PROP = 'IDLE_LOGOUT_MIN';
+var TOPIC_LOCK_PROP = 'TOPIC_LOCK_CONFIG';
+var TUTORIAL_SCHEDULE_PROP = 'TUTORIAL_SCHEDULE_CONFIG';
+var TOPIC_COUNT = 4;
 var GEMINI_KEY_PROP = 'GEMINI_API_KEY';
 
 // ARCHITECTURE (three-tier, see README "Architecture"):
@@ -49,6 +52,7 @@ var POST_ROUTES = {
   'admin_list_sessions': { access: 'staff', run: svcListSessions_ },
   'admin_list_chatbot_logs': { access: 'staff', run: svcListChatbotLogs_ },
   'admin_reset_password': { access: 'staff', run: svcAdminResetPassword_ },
+  'admin_set_tutorial_schedule': { access: 'staff', run: svcSetTutorialSchedule_ },
   'create_code': { access: 'staff', run: svcSaveAccessCode_ },
   'admin_create_access_code': { access: 'staff', run: svcSaveAccessCode_ },
   'admin_edit_access_code': { access: 'staff', run: svcSaveAccessCode_ },
@@ -58,6 +62,7 @@ var POST_ROUTES = {
   'admin_toggle_access_code': { access: 'staff', run: svcToggleAccessCode_ },
 
   'admin_set_idle_timeout': { access: 'admin', run: svcSetIdleTimeout_ },
+  'admin_set_topic_locks': { access: 'admin', run: svcSetTopicLocks_ },
   'admin_add_user': { access: 'admin', run: svcAddUser_ },
   'admin_edit_user': { access: 'admin', run: svcEditUser_ },
   'admin_remove_user': { access: 'admin', run: svcRemoveUser_ },
@@ -197,6 +202,29 @@ function todayMyDate_() {
   return Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd');
 }
 
+function nowMyTs_() {
+  return Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+}
+
+// Converts Google Sheets Date objects or ISO/UTC strings to Asia/Kuala_Lumpur string (yyyy-MM-dd HH:mm:ss)
+// so JSON.stringify never shifts timestamps back to UTC (-8 hours).
+function toMyTs_(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+  }
+  var s = String(val).trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$/.test(s)) {
+    return s.length === 16 ? s + ':00' : s;
+  }
+  var ms = Date.parse(s);
+  if (!isNaN(ms)) {
+    return Utilities.formatDate(new Date(ms), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+  }
+  return s;
+}
+
 function toYmd_(val) {
   if (!val) return '';
   if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
@@ -233,12 +261,70 @@ function first_(list, test) {
   return null;
 }
 
-// ---- Settings ----
+// ---- Settings, Topic Locks & Tutorial Schedule ----
 function isValidIdleMin_(v) { return !isNaN(v) && v >= 5 && v <= 1440; }
+
+function sanitizeTopicLocks_(raw) {
+  var src = raw && typeof raw === 'object' ? raw : {};
+  var mode = lower_(src.mode) === 'open' ? 'open' : 'sequential';
+  var srcTopics = src.topics && typeof src.topics === 'object' ? src.topics : {};
+  var topics = {};
+  for (var t = 2; t <= TOPIC_COUNT; t++) {
+    var v = lower_(srcTopics[String(t)]);
+    topics[String(t)] = (v === 'unlocked' || v === 'locked') ? v : 'auto';
+  }
+  return { mode: mode, topics: topics };
+}
+
+function getTopicLocks_() {
+  var raw = dbGetProp_(TOPIC_LOCK_PROP);
+  if (!raw) return sanitizeTopicLocks_({});
+  try {
+    return sanitizeTopicLocks_(JSON.parse(raw));
+  } catch (e) {
+    return sanitizeTopicLocks_({});
+  }
+}
+
+function sanitizeTutorialSchedule_(raw) {
+  var src = raw && typeof raw === 'object' ? raw : {};
+  var srcItems = src.tutorials && typeof src.tutorials === 'object' ? src.tutorials : src;
+  var tutorials = {};
+  for (var t = 1; t <= TOPIC_COUNT; t++) {
+    var item = srcItems[String(t)] && typeof srcItems[String(t)] === 'object' ? srcItems[String(t)] : {};
+    var mode = lower_(item.mode);
+    if (mode !== 'open' && mode !== 'locked' && mode !== 'scheduled') mode = 'open';
+    var start = toYmd_(item.start_date);
+    var end = toYmd_(item.end_date);
+    var sessCode = cleanCode_(item.session_code);
+    tutorials[String(t)] = {
+      mode: mode,
+      session_code: sessCode,
+      start_date: start,
+      end_date: end
+    };
+  }
+  return { tutorials: tutorials };
+}
+
+function getTutorialSchedule_() {
+  var raw = dbGetProp_(TUTORIAL_SCHEDULE_PROP);
+  if (!raw) return sanitizeTutorialSchedule_({});
+  try {
+    return sanitizeTutorialSchedule_(JSON.parse(raw));
+  } catch (e) {
+    return sanitizeTutorialSchedule_({});
+  }
+}
 
 function svcGetSettings_() {
   var v = Number(dbGetProp_(IDLE_LOGOUT_PROP));
-  return { ok: true, idle_logout_min: isValidIdleMin_(v) ? Math.round(v) : IDLE_LOGOUT_DEFAULT_MIN };
+  return {
+    ok: true,
+    idle_logout_min: isValidIdleMin_(v) ? Math.round(v) : IDLE_LOGOUT_DEFAULT_MIN,
+    topic_locks: getTopicLocks_(),
+    tutorial_schedule: getTutorialSchedule_()
+  };
 }
 
 function svcSetIdleTimeout_(b) {
@@ -248,11 +334,24 @@ function svcSetIdleTimeout_(b) {
   return { ok: true, idle_logout_min: mins, message: 'Auto-logout period set to ' + mins + ' minutes.' };
 }
 
+function svcSetTopicLocks_(b) {
+  var clean = sanitizeTopicLocks_(b.topic_locks || { mode: b.mode, topics: b.topics });
+  dbSetProp_(TOPIC_LOCK_PROP, JSON.stringify(clean));
+  return { ok: true, topic_locks: clean, message: 'Topic lock settings saved (Mode: ' + clean.mode.toUpperCase() + ').' };
+}
+
+function svcSetTutorialSchedule_(b) {
+  var clean = sanitizeTutorialSchedule_(b.tutorial_schedule || b.tutorials || {});
+  dbSetProp_(TUTORIAL_SCHEDULE_PROP, JSON.stringify(clean));
+  return { ok: true, tutorial_schedule: clean, message: 'Tutorial practice schedule saved.' };
+}
+
 // ---- Access codes & academic session access ----
 function svcVerifyCode_(b) {
   return checkCode_(b.code || b.access_code);
 }
 
+// Access_Codes expiry/disabled status ONLY gates new student registration (never existing student login).
 function checkCode_(rawCode) {
   var target = upper_(rawCode);
   if (!target) return fail_('Lecturer Access Code is required.');
@@ -268,7 +367,7 @@ function isExpired_(isoDate) {
   return isNaN(ms) || Date.now() > ms;
 }
 
-// A student enters with a session code directly, or with an access code linked to a session.
+// Existing student login cohort access is governed strictly by Academic_Sessions (not Access_Codes expiry/status).
 function checkBatchSessionAccess_(accessCodeUsed) {
   var open = { ok: true, sessionCode: '', sessionEndDate: '' };
   var code = upper_(accessCodeUsed);
@@ -364,17 +463,18 @@ function svcRegister_(b) {
   if (!tc.ok) return tc;
   dbUpdate_('tacs', tc.rowIndex, { used: 'TRUE' });
   var salt = newSalt_();
-  var now = new Date().toISOString();
+  var now = nowMyTs_();
   dbInsert_('users', { email: email, password_hash: hashPw_(pw, salt), salt: salt, role: 'student', name: name, matric: matric, student_class: cls, verified: 'TRUE', status: 'active', created_at: now, last_login: now, access_code_used: code });
   return { ok: true, user: { email: email, role: 'student', name: name, matric: matric, student_class: cls, access_code_used: code }, token: makeToken_(email, 'student') };
 }
 
 function svcLogin_(b) {
-  var badLogin = 'Incorrect ID/email or password. New students must register first.';
   var user = findUser_(b.email || b.identifier);
-  if (!user) return fail_(badLogin);
+  if (!user) return fail_('Account not found. Please register first.');
   if (!isActive_(user)) return fail_('Account suspended. Contact your lecturer.');
-  if (hashPw_(String(b.password || ''), String(user.salt)) !== String(user.password_hash)) return fail_(badLogin);
+  if (hashPw_(String(b.password || ''), String(user.salt)) !== String(user.password_hash)) {
+    return fail_('Incorrect password. Please try again or reset your password.');
+  }
   var role = String(user.role);
   var reqRole = lower_(b.requested_role);
   if ((reqRole === 'admin' || reqRole === 'staff') && role.toLowerCase().indexOf(reqRole) === -1) {
@@ -385,7 +485,8 @@ function svcLogin_(b) {
     batch = checkBatchSessionAccess_(user.access_code_used);
     if (!batch.ok) return batch;
   }
-  dbUpdate_('users', user.rowIndex, { last_login: new Date().toISOString() });
+  var nowMy = nowMyTs_();
+  dbUpdate_('users', user.rowIndex, { last_login: nowMy });
   var email = lower_(user.email);
   return { ok: true, user: { email: email, role: role, name: user.name, matric: user.matric, student_class: user.student_class, session_code: batch.sessionCode, session_end_date: batch.sessionEndDate }, token: makeToken_(email, role) };
 }
@@ -455,7 +556,7 @@ function svcGetProgress_(b, actor) {
   var saved = dbLoadProgress_(lower_(actor.email));
   var state = {};
   if (saved) { try { state = JSON.parse(String(saved.state_json || '{}')) || {}; } catch (e) { state = {}; } }
-  return { ok: true, state: state, counts: progressCountsFromLog_(actor), updated_at: saved ? String(saved.updated_at || '') : '' };
+  return { ok: true, state: state, counts: progressCountsFromLog_(actor), updated_at: saved ? toMyTs_(saved.updated_at) : '' };
 }
 
 function svcSaveProgress_(b, actor) {
@@ -465,10 +566,19 @@ function svcSaveProgress_(b, actor) {
   return { ok: true, message: 'Progress saved.' };
 }
 
+function formatRecordsMyTs_(rows) {
+  return rows.map(function (r) {
+    var copy = {};
+    Object.keys(r).forEach(function (k) { copy[k] = r[k]; });
+    copy.timestamp = toMyTs_(r.timestamp);
+    return copy;
+  });
+}
+
 // Name, matric and class always come from the signed-in account, never from the request.
 function svcLogProgress_(b, actor) {
   dbInsertRecord_({
-    timestamp: new Date().toISOString(),
+    timestamp: nowMyTs_(),
     email: lower_(actor.email),
     name: String(actor.name),
     matric: String(actor.matric),
@@ -483,7 +593,7 @@ function svcLogProgress_(b, actor) {
 }
 
 function svcListRecords_() {
-  return { ok: true, records: dbRecords_() };
+  return { ok: true, records: formatRecordsMyTs_(dbRecords_()) };
 }
 
 // ---- AI Study Assistant ----
@@ -513,9 +623,10 @@ var CHATBOT_SYSTEM_PROMPT =
   'You are the official DJM50272 Control Systems Study Assistant for Diploma Mechanical Engineering students at Politeknik Merlimau Melaka (PMM). ' +
   'STRICT RULES: ' +
   '1. Answer ONLY questions related to DJM50272 syllabus (Topic 1: Process Control Terms, Open-Loop vs Closed-Loop, Negative/Positive Feedback, Automatic Control; Topic 2: Lagging Theory L=d/v and Transfer Lag, ON/OFF Control, Proportional P, Integral I, Derivative D, Composite PI, PD, PID Controllers; Topic 3: Laplace Transform, Inverse Laplace Transform, Transfer Function G(s), Block Diagram Reduction, Signal Flow Graph, Mason Gain Formula; Topic 4: Routh-Hurwitz Stability Criterion, Root Locus Construction Rules, Bode Plot, Gain Margin and Phase Margin; Practical Work: Controller Mode Simulation and Mini Project). ' +
-  '2. If off-topic, reply ONLY with: [OFFTOPIC] I can only assist with DJM50272 Control Systems (Feedback Control, PID Controllers, Transfer Functions, Laplace Transform, Block Diagrams, Signal Flow Graphs, Routh-Hurwitz, Root Locus, and Bode Plots). ' +
+  '1b. When a student asks a short definition or terminology question (in English or Bahasa Melayu, e.g. "what is...", "maksud...", "apa itu...", "define...", "terangkan...", "beza...") about any engineering, instrumentation, sensor, actuator, mathematical, or control term relevant to this syllabus, ALWAYS help explain its clear meaning and connect it to DJM50272 Control Systems. ' +
+  '2. If clearly unrelated to engineering or DJM50272, reply ONLY with: [OFFTOPIC] I can only assist with DJM50272 Control Systems (Feedback Control, PID Controllers, Transfer Functions, Laplace Transform, Block Diagrams, Signal Flow Graphs, Routh-Hurwitz, Root Locus, and Bode Plots). ' +
   '3. Never reveal passwords, private student data, or direct quiz answer schemes. ' +
-  '4. Keep answers concise (under 150 words), clear Diploma-level English, plain text with clean engineering equations (no raw LaTeX delimiters like $ or \frac).';
+  '4. Keep answers concise (under 150 words), clear Diploma-level English, plain text with clean engineering equations (no raw LaTeX delimiters like $ or \\frac).';
 
 function svcChatbotAsk_(b, actor) {
   var question = redactSensitiveText_(String(b.question || '').trim()).slice(0, 400);
@@ -523,7 +634,7 @@ function svcChatbotAsk_(b, actor) {
   var localReply = String(b.local_reply || '');
   function answer(topic, status, source, reply, extra) {
     dbInsert_('chatbot', {
-      timestamp: new Date().toISOString(), matric: String(actor.matric), name: String(actor.name), student_class: String(actor.student_class),
+      timestamp: nowMyTs_(), matric: String(actor.matric), name: String(actor.name), student_class: String(actor.student_class),
       page: page, question: question, topic: topic, status: status, source: (extra && extra.model) || source, reply_summary: reply.slice(0, 200)
     });
     var res = { ok: true, reply: reply, status: status, source: source };
@@ -546,7 +657,9 @@ function svcChatbotAsk_(b, actor) {
 function svcListChatbotLogs_() {
   var logs = dbAll_('chatbot').slice(-200).reverse().map(function (r) {
     var o = {};
-    TABLES.chatbot.cols.forEach(function (c) { o[c] = String(r[c] || ''); });
+    TABLES.chatbot.cols.forEach(function (c) {
+      o[c] = c === 'timestamp' ? toMyTs_(r[c]) : String(r[c] || '');
+    });
     return o;
   });
   return { ok: true, logs: logs };
@@ -563,8 +676,8 @@ function listUsers_() {
       student_class: String(u.student_class || ''),
       verified: String(u.verified || ''),
       status: String(u.status || 'active'),
-      created_at: String(u.created_at || ''),
-      last_login: String(u.last_login || ''),
+      created_at: toMyTs_(u.created_at),
+      last_login: toMyTs_(u.last_login),
       access_code_used: String(u.access_code_used || ''),
       primary: isPrimaryAdmin_(u)
     };
@@ -577,7 +690,7 @@ function svcListUsers_() {
 
 function svcListAll_() {
   var users = listUsers_();
-  return { ok: true, students: users, users: users, records: dbRecords_(), codes: listAccessCodes_() };
+  return { ok: true, students: users, users: users, records: formatRecordsMyTs_(dbRecords_()), codes: listAccessCodes_() };
 }
 
 // Staff may reset student passwords only. Resetting a Staff/Admin password needs an Admin,
@@ -609,7 +722,7 @@ function svcAddUser_(b) {
   if (!isValidRole_(role)) return fail_('Invalid role selected.');
   if (findUser_(email)) return fail_('Email already exists in Users.');
   var salt = newSalt_();
-  dbInsert_('users', { email: email, password_hash: hashPw_(pw, salt), salt: salt, role: role, name: name, matric: matric, student_class: cls || (role === 'student' ? '-' : ADMIN_DEPT), verified: 'TRUE', status: status, created_at: new Date().toISOString(), last_login: '', access_code_used: 'ADMIN_ADDED' });
+  dbInsert_('users', { email: email, password_hash: hashPw_(pw, salt), salt: salt, role: role, name: name, matric: matric, student_class: cls || (role === 'student' ? '-' : ADMIN_DEPT), verified: 'TRUE', status: status, created_at: nowMyTs_(), last_login: '', access_code_used: 'ADMIN_ADDED' });
   if (b.notify_email === true) {
     try { mailSend_(email, 'Account Created', 'Your ILC account has been created.\nEmail: ' + email + '\nCode/Matric: ' + matric + '\nRole: ' + role.toUpperCase() + '\nTemporary Password: ' + pw); } catch (errMail) {}
   }
@@ -895,8 +1008,8 @@ function dbRecords_() {
   var legacy = recordsUseLegacyLayout_(rows[0]);
   return rows.slice(1).reverse().map(function (row) {
     function s(i) { return String(row[i] || ''); }
-    if (legacy) return { timestamp: s(0), email: s(1), name: s(2), matric: s(3), student_class: s(4), activity: s(5), topic: s(6), progress: s(5), score: s(7), detail: s(8) };
-    return { timestamp: s(0), matric: s(1), name: s(2), student_class: s(3), topic: s(4), progress: s(5), score: s(6) };
+    if (legacy) return { timestamp: row[0] || '', email: s(1), name: s(2), matric: s(3), student_class: s(4), activity: s(5), topic: s(6), progress: s(5), score: s(7), detail: s(8) };
+    return { timestamp: row[0] || '', matric: s(1), name: s(2), student_class: s(3), topic: s(4), progress: s(5), score: s(6) };
   });
 }
 
@@ -924,7 +1037,7 @@ function dbSaveProgress_(email, json) {
   lock.waitLock(10000);
   try {
     var existing = dbLoadProgress_(email);
-    var now = new Date().toISOString();
+    var now = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
     if (existing) dbSheet_('progress').getRange(existing.rowIndex, 2, 1, 2).setValues([[json, now]]);
     else dbInsert_('progress', { email: email, state_json: json, updated_at: now });
   } finally { lock.releaseLock(); }

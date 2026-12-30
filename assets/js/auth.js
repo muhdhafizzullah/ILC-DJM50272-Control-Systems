@@ -2,30 +2,31 @@
  * DJM50272 - Control Systems ILC | Zero-Flash Access Gate & Session Bar
  * - Immediately hides page content before paint until authenticated
  * - Redirects unauthenticated visitors to login.html?next=<current_page_and_query>
- * - Enforces admin/staff role strictly on lecturer_dashboard.html
- * - Renders authenticated user status bar with role badge & Staff Dashboard link
- * - Idle auto-logout: signs the user out after N minutes of inactivity (default 30,
- *   admin-adjustable 5-1440 via Code.gs get_settings / admin_set_idle_timeout).
- *   last_active lives in localStorage, so activity in any open tab counts.
- * - Server calls go through api-client.js (window.DJJApi); this file adds only the login rules.
- * - Closing the browser logs the user out (session-cookie marker, shared across open tabs).
+ * - Enforces admin/staff role strictly on lecturer_dashboard.html and student_analytics.html
+ * - Enforces Admin-controlled Topic Locks & Sequential Access Control (Master Mode + per-topic overrides)
+ * - Syncs get_settings (idle timeout, topic_locks, tutorial_schedule) every 2 minutes
+ * - Browser-session marker uses document.cookie + sessionStorage backup (stable in mobile in-app browsers)
+ * - Server calls go through api-client.js (window.DJJApi); this file adds only the login/access rules.
  */
 (function () {
   const STORAGE_KEY = 'DJM50272_auth_session_v1';
   const cfg = window.DJJ_AUTH_CONFIG || {};
-  // A cached older page may not load api-client.js yet: keep the access gate working and ask for a refresh.
   const needRefresh = async () => ({ ok: false, error: 'Please refresh this page (Ctrl+F5) to load the latest version.' });
   const api = window.DJJApi || { getUrl: () => '', setUrl: () => '', get: needRefresh, post: needRefresh };
   const SESSION_MS = (cfg.SESSION_HOURS || 12) * 60 * 60 * 1000;
   const LAST_ACTIVE_KEY = 'DJM50272_last_active';
   const IDLE_MIN_KEY = 'DJM50272_idle_logout_min';
   const IDLE_FETCHED_KEY = 'DJM50272_idle_logout_fetched_at';
+  const TOPIC_LOCKS_KEY = 'DJM50272_topic_locks_v1';
+  const TUTORIAL_SCHEDULE_KEY = 'DJM50272_tutorial_schedule_v1';
+  const PROGRESS_BASE_KEY = 'DJM50272_progress_v2027_e1';
+  const TOPIC_SECTION_TOTALS = { 1: 3, 2: 6, 3: 3, 4: 3 };
   const IDLE_DEFAULT_MIN = 30;
   const IDLE_MIN_LIMIT = 5;
   const IDLE_MAX_LIMIT = 1440;
   const ACTIVITY_THROTTLE_MS = 15 * 1000;
   const IDLE_CHECK_MS = 30 * 1000;
-  const SETTINGS_REFRESH_MS = 10 * 60 * 1000;
+  const SETTINGS_REFRESH_MS = 2 * 60 * 1000;
 
   function clampIdleMinutes(v) {
     const n = Math.round(Number(v));
@@ -48,6 +49,64 @@
     return n;
   }
 
+  function sanitizeTopicLocks(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const mode = String(src.mode || '').toLowerCase() === 'open' ? 'open' : 'sequential';
+    const srcTopics = src.topics && typeof src.topics === 'object' ? src.topics : {};
+    const topics = {};
+    for (let t = 2; t <= 4; t++) {
+      const v = String(srcTopics[String(t)] || '').toLowerCase();
+      topics[String(t)] = (v === 'unlocked' || v === 'locked') ? v : 'auto';
+    }
+    return { mode, topics };
+  }
+
+  function getTopicLocks() {
+    try {
+      const raw = window.localStorage.getItem(TOPIC_LOCKS_KEY);
+      if (raw) return sanitizeTopicLocks(JSON.parse(raw));
+    } catch (e) {}
+    return sanitizeTopicLocks({});
+  }
+
+  function setTopicLocks(cfgObj) {
+    const clean = sanitizeTopicLocks(cfgObj);
+    try { window.localStorage.setItem(TOPIC_LOCKS_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
+
+  function sanitizeTutorialSchedule(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const srcItems = src.tutorials && typeof src.tutorials === 'object' ? src.tutorials : src;
+    const tutorials = {};
+    for (let t = 1; t <= 4; t++) {
+      const item = srcItems[String(t)] && typeof srcItems[String(t)] === 'object' ? srcItems[String(t)] : {};
+      let mode = String(item.mode || '').toLowerCase();
+      if (mode !== 'open' && mode !== 'locked' && mode !== 'scheduled') mode = 'open';
+      tutorials[String(t)] = {
+        mode,
+        session_code: String(item.session_code || '').trim().toUpperCase(),
+        start_date: String(item.start_date || '').trim().slice(0, 10),
+        end_date: String(item.end_date || '').trim().slice(0, 10)
+      };
+    }
+    return { tutorials };
+  }
+
+  function getTutorialSchedule() {
+    try {
+      const raw = window.localStorage.getItem(TUTORIAL_SCHEDULE_KEY);
+      if (raw) return sanitizeTutorialSchedule(JSON.parse(raw));
+    } catch (e) {}
+    return sanitizeTutorialSchedule({});
+  }
+
+  function setTutorialSchedule(cfgObj) {
+    const clean = sanitizeTutorialSchedule(cfgObj);
+    try { window.localStorage.setItem(TUTORIAL_SCHEDULE_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
+
   function getLastActive() {
     try {
       const v = Number(window.localStorage.getItem(LAST_ACTIVE_KEY));
@@ -64,36 +123,41 @@
     return last > 0 && (Date.now() - last) > getIdleMinutes() * 60 * 1000;
   }
 
-  // Helpers exposed globally for login.html, lecturer_dashboard.html, interactive_slides.html, tracker.js
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  // Browser-session marker: a cookie with no Expires/Max-Age is shared by all open tabs
-  // and deleted by the browser when it is closed, so reopening the browser forces a new login.
+  // Browser-session marker: cookie + sessionStorage backup so mobile in-app browsers
+  // (WhatsApp/Telegram/iOS Safari) do not drop active student sessions unexpectedly.
   const BROWSER_SESSION_COOKIE = 'DJM50272_browser_session';
+  const BROWSER_SESSION_SS_KEY = 'DJM50272_browser_session_ss';
   const cookieSupported = /^https?:$/.test(window.location.protocol);
-
-  // If cookies are blocked (e.g. third-party iframe in Google Sites), fall back to the
-  // 12-hour session + idle auto-logout so embedded pages keep working.
   const COOKIE_BLOCKED_KEY = 'DJM50272_session_cookie_blocked';
   const cookieAttrs = window.location.protocol === 'https:' ? '; path=/; SameSite=None; Secure' : '; path=/; SameSite=Lax';
 
+  function readSessionStorageMarker() {
+    try { return window.sessionStorage.getItem(BROWSER_SESSION_SS_KEY) === '1'; } catch (e) { return false; }
+  }
+
   function readBrowserSessionMarker() {
-    return document.cookie.split(';').some(c => c.trim() === BROWSER_SESSION_COOKIE + '=1');
+    const hasCookie = document.cookie.split(';').some(c => c.trim() === BROWSER_SESSION_COOKIE + '=1');
+    return hasCookie || readSessionStorageMarker();
   }
 
   function setBrowserSessionMarker() {
+    try { window.sessionStorage.setItem(BROWSER_SESSION_SS_KEY, '1'); } catch (e) {}
     if (!cookieSupported) return;
     try {
       document.cookie = BROWSER_SESSION_COOKIE + '=1' + cookieAttrs;
-      if (readBrowserSessionMarker()) window.localStorage.removeItem(COOKIE_BLOCKED_KEY);
+      const cookieOk = document.cookie.split(';').some(c => c.trim() === BROWSER_SESSION_COOKIE + '=1');
+      if (cookieOk) window.localStorage.removeItem(COOKIE_BLOCKED_KEY);
       else window.localStorage.setItem(COOKIE_BLOCKED_KEY, '1');
     } catch (e) {}
   }
 
   function clearBrowserSessionMarker() {
+    try { window.sessionStorage.removeItem(BROWSER_SESSION_SS_KEY); } catch (e) {}
     if (!cookieSupported) return;
     try { document.cookie = BROWSER_SESSION_COOKIE + '=; Max-Age=0' + cookieAttrs; } catch (e) {}
   }
@@ -140,20 +204,6 @@
     clearBrowserSessionMarker();
   }
 
-  // Fetch the admin-configured idle period (public GET ?action=get_settings), at most every 10 min
-  async function refreshIdleSettings(force) {
-    try {
-      const last = Number(window.localStorage.getItem(IDLE_FETCHED_KEY)) || 0;
-      if (!force && Date.now() - last < SETTINGS_REFRESH_MS) return getIdleMinutes();
-      window.localStorage.setItem(IDLE_FETCHED_KEY, String(Date.now()));
-    } catch (e) {}
-    try {
-      const r = await api.get({ action: 'get_settings' });
-      if (r && r.ok && clampIdleMinutes(r.idle_logout_min)) return setIdleMinutes(r.idle_logout_min);
-    } catch (e) {}
-    return getIdleMinutes();
-  }
-
   function hasStaffAccess(user) {
     const r = String((user && user.role) || '').toLowerCase();
     return r.includes('admin') || r.includes('staff');
@@ -173,8 +223,90 @@
     return today > endDate;
   }
 
-  // Offline login ONLY for Admin/Staff verified via precomputed SHA-256 hashes. It unlocks the
-  // pages, not the data: the server rejects this token on every request.
+  function getStoredTopicPercent(topicNum, user) {
+    const total = TOPIC_SECTION_TOTALS[topicNum] || 3;
+    try {
+      const u = user || (loadSession() && loadSession().user);
+      const uid = u && (u.email || u.matric);
+      const key = uid ? (PROGRESS_BASE_KEY + '::' + String(uid).trim().toLowerCase()) : PROGRESS_BASE_KEY;
+      const raw = window.localStorage.getItem(key) || window.localStorage.getItem(PROGRESS_BASE_KEY);
+      if (!raw) return 0;
+      const all = JSON.parse(raw) || {};
+      const map = all['t' + topicNum] || {};
+      let count = 0;
+      Object.keys(map).forEach((k) => { if (map[k]) count++; });
+      const restored = (all._c && Number(all._c[topicNum])) || 0;
+      count = Math.max(count, restored);
+      return Math.min(100, Math.round((count / total) * 100));
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function getTopicLockStatus(topicNum, user) {
+    const n = Number(topicNum);
+    const u = user || (loadSession() && loadSession().user);
+    if (hasStaffAccess(u)) return { unlocked: true, reason: 'staff', mode: getTopicLocks().mode };
+    const locks = getTopicLocks();
+    if (!isFinite(n) || n <= 1) return { unlocked: true, reason: 'open', mode: locks.mode };
+    const override = (locks.topics && locks.topics[String(n)]) || 'auto';
+    if (override === 'locked') return { unlocked: false, reason: 'locked', mode: locks.mode };
+    if (override === 'unlocked') return { unlocked: true, reason: 'unlocked', mode: locks.mode };
+    if (locks.mode === 'open') return { unlocked: true, reason: 'open', mode: locks.mode };
+    const prevPct = getStoredTopicPercent(n - 1, u);
+    if (prevPct >= 100) return { unlocked: true, reason: 'completed', mode: locks.mode };
+    return { unlocked: false, reason: 'sequential', prevTopic: n - 1, prevPct, mode: locks.mode };
+  }
+
+  function isTopicUnlocked(topicNum, user) {
+    return getTopicLockStatus(topicNum, user).unlocked;
+  }
+
+  function checkCurrentTopicGate(user) {
+    const fn = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const m = fn.match(/^topic(\d+)\.html$/);
+    if (!m) return true;
+    const topicNum = Number(m[1]);
+    const st = getTopicLockStatus(topicNum, user);
+    if (!st.unlocked) {
+      document.documentElement.classList.add('djj-locked');
+      const q = st.reason === 'locked' ? ('topic_locked=' + topicNum) : ('topic_seq=' + topicNum);
+      window.location.replace('index.html?' + q);
+      return false;
+    }
+    return true;
+  }
+
+  // Sync admin-configured settings (idle timeout, topic_locks, tutorial_schedule) every 2 minutes
+  async function refreshIdleSettings(force) {
+    try {
+      const last = Number(window.localStorage.getItem(IDLE_FETCHED_KEY)) || 0;
+      if (!force && Date.now() - last < SETTINGS_REFRESH_MS) return getIdleMinutes();
+      window.localStorage.setItem(IDLE_FETCHED_KEY, String(Date.now()));
+    } catch (e) {}
+    try {
+      const r = await api.get({ action: 'get_settings' });
+      if (r && r.ok) {
+        if (clampIdleMinutes(r.idle_logout_min)) setIdleMinutes(r.idle_logout_min);
+        if (r.topic_locks) setTopicLocks(r.topic_locks);
+        if (r.tutorial_schedule) setTutorialSchedule(r.tutorial_schedule);
+        try {
+          window.dispatchEvent(new CustomEvent('djm:settings-updated', {
+            detail: {
+              idle_logout_min: getIdleMinutes(),
+              topic_locks: getTopicLocks(),
+              tutorial_schedule: getTutorialSchedule()
+            }
+          }));
+        } catch (evErr) {}
+        const curSess = loadSession();
+        if (curSess && curSess.user) checkCurrentTopicGate(curSess.user);
+      }
+    } catch (e) {}
+    return getIdleMinutes();
+  }
+
+  // Offline login ONLY for Admin/Staff verified via precomputed SHA-256 hashes.
   async function offlineAdminLogin(payload) {
     const id = String(payload.email || payload.identifier || '').trim().toLowerCase();
     const idHashes = Array.isArray(cfg.ADMIN_ID_SHA256) ? cfg.ADMIN_ID_SHA256 : [];
@@ -195,8 +327,6 @@
     };
   }
 
-  // Lecturer/staff codes are resolved by the server (Users sheet, matric column), so no
-  // ID-to-email mapping is kept in this public file.
   async function apiCall(payload) {
     const r = await api.post(payload);
     if (r.offline && payload.action === 'login') return (await offlineAdminLogin(payload)) || r;
@@ -217,12 +347,18 @@
     sha256Hex,
     getIdleMinutes,
     setIdleMinutes,
+    getTopicLocks,
+    setTopicLocks,
+    getTopicLockStatus,
+    isTopicUnlocked,
+    getTutorialSchedule,
+    setTutorialSchedule,
     touchActivity,
     isIdleExpired,
     refreshIdleSettings
   };
 
-  // Skip auto-lock on login.html itself or inside Streamlit srcdoc iframe
+  // Skip auto-lock on login.html itself or inside about:srcdoc iframe
   const fileName = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (fileName === 'login.html' || window.location.protocol === 'about:' || window.location.href.startsWith('about:srcdoc')) {
     return;
@@ -266,7 +402,6 @@
     return;
   }
 
-  // Idle auto-logout check before paint
   function idleLogout() {
     clearSession();
     document.documentElement.classList.add('djj-locked');
@@ -279,7 +414,6 @@
     return;
   }
 
-  // While the page is open: record activity (throttled) and check expiry every 30 s
   let lastTouch = 0;
   function onActivity() {
     const now = Date.now();
@@ -293,7 +427,6 @@
   });
   const idleTimer = setInterval(() => {
     if (!loadSession()) {
-      // Logged out in another tab
       clearInterval(idleTimer);
       document.documentElement.classList.add('djj-locked');
       window.location.replace('login.html?next=' + encodeURIComponent(nextUrl));
@@ -316,6 +449,11 @@
   if ((fileName === 'lecturer_dashboard.html' || fileName === 'student_analytics.html') && !hasStaffAccess(session.user)) {
     document.documentElement.classList.add('djj-locked');
     window.location.replace('index.html');
+    return;
+  }
+
+  // Pre-paint Topic Lock & Sequential Access Control gate (Staff/Admin always bypass)
+  if (!checkCurrentTopicGate(session.user)) {
     return;
   }
 
